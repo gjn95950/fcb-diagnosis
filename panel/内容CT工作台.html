@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容CT</title>
+<style>
+:root{
+  --bg:#0a1611; --panel:#11211a; --panel2:#162a21; --line:#22382c;
+  --text:#e8f3ec; --dim:#8fa89a; --accent:#6ee7a0; --accent2:#c6ff6e;
+  --warn:#f5b545; --bad:#f06a5f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.65;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  background-image:linear-gradient(rgba(110,231,160,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(110,231,160,.035) 1px,transparent 1px);
+  background-size:32px 32px;padding-bottom:60px}
+header{position:sticky;top:0;z-index:9;background:#0c1a13;border-bottom:1px solid var(--line);
+  padding:14px 24px;display:flex;align-items:center;
+  justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:28px;height:28px;border:1.5px solid var(--accent);border-radius:4px;
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden;flex:none}
+.mark i{border:.5px solid rgba(110,231,160,.5)}
+.brand h1{font-size:16px;font-weight:600;letter-spacing:.4px}
+.brand em{font-style:normal;color:var(--accent2);font-size:11px;letter-spacing:2px;
+  border:1px solid rgba(198,255,110,.35);border-radius:3px;padding:1px 6px;margin-left:8px}
+header p{font-size:12px;color:var(--dim)}
+main{max-width:920px;margin:0 auto;padding:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:18px}
+.card h2{font-size:13px;letter-spacing:1.2px;color:var(--dim);font-weight:600;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:3px;height:12px;background:var(--accent);border-radius:2px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--dim);margin-bottom:5px}
+input[type=text],select,textarea{width:100%;background:#0d1c15;border:1px solid var(--line);
+  color:var(--text);border-radius:5px;padding:9px 11px;font-family:inherit;font-size:13.5px}
+input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea{min-height:130px;resize:vertical;line-height:1.7}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{font-size:12.5px;padding:6px 12px;border-radius:16px;border:1px solid var(--line);
+  background:#0d1c15;color:#b9cfc2;cursor:pointer;transition:.15s;font-family:inherit}
+.tag:hover{border-color:#3a5c48;color:#dcefe3}
+.tag.on{background:rgba(110,231,160,.15);border-color:var(--accent);color:var(--accent);font-weight:600}
+.eg{margin-top:8px;font-size:13px;line-height:1.65;color:#9fe3b8;background:rgba(110,231,160,.07);
+  border-left:2px solid rgba(110,231,160,.45);border-radius:0 6px 6px 0;padding:8px 11px}
+.eg b{font-weight:600;color:#cdf5dc}
+.actions{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:5px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 18px;transition:.15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);color:#08150f;border-color:var(--accent);font-weight:700;padding:10px 26px}
+button.primary:hover{background:var(--accent2);border-color:var(--accent2);color:#08150f}
+.tip{font-size:11.5px;color:#5b7166;line-height:1.6}
+.notice{font-size:11.5px;color:#5b7166;background:rgba(198,255,110,.04);border:1px solid rgba(198,255,110,.14);
+  border-radius:5px;padding:8px 11px;margin-top:14px;line-height:1.6}
+/* 结果区 */
+#result{display:none;opacity:1}
+#result.on{display:block}
+.score-row{display:grid;grid-template-columns:440px 1fr;gap:20px;align-items:center}
+svg#radar{width:100%;height:auto;display:block}
+.meta{display:flex;flex-direction:column;gap:10px}
+.quad-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
+  padding:4px 10px;border-radius:20px;border:1px solid var(--line);align-self:flex-start}
+.big{font-family:ui-monospace,monospace;font-size:66px;font-weight:800;line-height:1}
+.big span{font-size:18px;color:#5b7166;font-weight:400}
+.tier-line{font-size:15px;font-weight:700;letter-spacing:.5px}
+.one-line{font-size:15px;line-height:1.75;color:#dcefe3;border-left:2px solid var(--accent);
+  padding-left:12px;margin-top:2px}
+.basis{font-size:11.5px;color:#5b7166;line-height:1.65}
+.advice-card h2{margin-bottom:14px}
+.adv{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid rgba(34,56,44,.7)}
+.adv:last-child{border-bottom:none;padding-bottom:0}
+.adv .no{flex:none;width:22px;height:22px;border-radius:50%;background:rgba(110,231,160,.14);
+  color:var(--accent);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.adv .body{flex:1}
+.adv .title{font-size:13.5px;font-weight:600;margin-bottom:4px}
+.adv .txt{font-size:12.5px;color:#c4d8cc;line-height:1.75}
+.adv .txt code{background:rgba(245,181,69,.1);color:var(--warn);padding:1px 5px;border-radius:3px;
+  font-family:inherit;font-size:12px}
+.report-box{margin-top:16px}
+.report-actions{display:flex;gap:8px;margin-bottom:10px}
+@media(max-width:820px){
+  main{padding:14px}
+  .score-row{grid-template-columns:1fr}
+  .big{font-size:52px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark"><i></i><i></i><i></i><i></i></div>
+    <h1><span>内容CT</span><em>四象限</em></h1>
+  </div>
+  <p><span>填条件 → 粘文案 → 直接出分、出图、出改法</span></p>
+</header>
+
+<main>
+
+  <!-- ===== 输入 ===== -->
+  <section class="card">
+    <h2>一 · 填条件，粘文案</h2>
+    <div class="grid4">
+      <div class="field"><label>产品</label>
+        <input type="text" id="fProduct" placeholder="洛邑烧·商务宴请装"></div>
+      <div class="field"><label>价格 / 价格带 <span style="color:#f5b545">必填</span></label>
+        <input type="text" id="fPrice" placeholder="599　或　300-500"></div>
+      <div class="field"><label>省份</label>
+        <select id="fRegion"></select></div>
+      <div class="field"><label>城乡</label>
+        <select id="fLevel">
+          <option value="city" selected>市区</option>
+          <option value="county">县城 / 乡镇</option>
+          <option value="rural">农村</option>
+        </select></div>
+    </div>
+    <div class="field" style="margin-bottom:12px"><label>发在哪</label>
+      <select id="fChannel">
+        <option value="douyin">抖音短视频</option>
+        <option value="shipinhao">视频号</option>
+        <option value="xiaohongshu">小红书</option>
+        <option value="moments">朋友圈</option>
+        <option value="ecom">电商详情页</option>
+        <option value="offline">线下物料 / 面谈</option>
+      </select></div>
+    <div class="field" style="margin-bottom:12px">
+      <label>客群与场景（多选，说不清就勾几个）</label>
+      <div class="tags" id="fScenes"></div>
+      <input type="text" id="fAudience" placeholder="再补一句更具体的人（可留空）" style="margin-top:9px">
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label>举例同构（可选）</label>
+      <label style="display:flex;align-items:center;gap:9px;font-size:13px;color:#b8ccc0;cursor:pointer;padding:9px 12px;border:1px solid rgba(110,231,160,.18);border-radius:8px;background:rgba(255,255,255,.02)">
+        <input type="checkbox" id="fExample" style="width:15px;height:15px;margin:0;flex:none">
+        <span>文里的例子换个对象就不成立，只是顺口（扣 5 分）</span>
+      </label>
+    </div>
+    <div class="field"><label>文案 / 话术原文</label>
+      <textarea id="fCopy" spellcheck="false" placeholder="把广告语、详情页文案、销售话术原样粘进来。"></textarea></div>
+
+    <div class="actions">
+      <button class="primary" id="btnRun">生成诊断</button>
+      <span class="tip" id="tip">不用自己判断象限，填完直接出结果</span>
+    </div>
+
+    <div class="notice">判定规则、六维权重、广告法词表、价格门槛，跟脚本 <b>score.py</b> 完全同源——同一段文案，两边分数一样。<b>图片、文档、语音</b>发到对话里，我用同一套标准精诊。</div>
+  </section>
+
+  <!-- ===== 结果 ===== -->
+  <section id="result">
+    <div class="card">
+      <div class="score-row">
+        <div><svg id="radar" viewBox="0 0 440 430" xmlns="http://www.w3.org/2000/svg"></svg></div>
+        <div class="meta">
+          <span class="quad-tag" id="quadTag"><span>—</span></span>
+          <div class="big" id="bigScore">0<span>/100</span></div>
+          <div class="tier-line" id="tierLine">—</div>
+          <div class="one-line" id="oneLine">—</div>
+          <div class="basis" id="basis"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card advice-card">
+      <h2>二 · 三条建议</h2>
+      <div id="adviceList"></div>
+    </div>
+    <div class="card" id="lawCard" style="display:none;border-left:3px solid #e0a83e">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px">
+        <span style="font-size:19px;line-height:1">⚠</span>
+        <b style="font-size:15px;color:#e0a83e">广告法第九条 · 不计入分数</b>
+      </div>
+      <div id="lawBox"></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.12);font-size:12.5px;color:#8fa89a;line-height:1.7">
+        绝对化用语在《广告法》第五十七条下是<b style="color:#c9d8ce">二十万到一百万</b>起罚。
+        建议句里不许换词复活——「最好」改成「极致」是同一个错，换成可验证的事实才算改完。
+      </div>
+    </div>
+    <div class="card report-box">
+      <div class="report-actions">
+        <button id="btnCopy">复制文字版结果</button>
+        <button id="btnReset">重新诊断</button>
+      </div>
+      <div class="tip">要发给别人，复制这段文字就行；要图就截图上半部分。</div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ========== 数据：与 score.py 同源 ========== */
+/* 30 省 + 全国，月购买力（2024 统计公报口径） */
+const PROVINCE = {
+  "上海":7364,"北京":7118,"浙江":5584,"江苏":4618,"天津":4465,"广东":4290,
+  "福建":3988,"山东":3506,"内蒙古":3340,"辽宁":3320,"重庆":3309,"湖南":3140,
+  "湖北":3079,"安徽":3065,"江西":3001,"海南":2902,"河北":2889,"四川":2860,
+  "陕西":2825,"宁夏":2780,"山西":2703,"河南":2629,"西藏":2613,"吉林":2610,
+  "黑龙江":2606,"广西":2594,"新疆":2575,"青海":2510,"云南":2494,"贵州":2380,
+  "甘肃":2218,"全国":3443
+};
+const LEVEL = {
+  city:  {name:"市区",      k:1.20},
+  county:{name:"县城/乡镇", k:0.85},
+  rural: {name:"农村",      k:0.62}
+};
+
+/* 平台只改路径判法，不改象限 */
+const PLATFORM = {
+  douyin:      {name:"抖音",       hookStrict:true,  channel:-0.5},
+  shipinhao:   {name:"视频号",     hookStrict:false, channel:0},
+  xiaohongshu: {name:"小红书",     hookStrict:true,  channel:-0.5},
+  moments:     {name:"朋友圈",     hookStrict:false, channel:1},
+  ecom:        {name:"电商详情页", hookStrict:false, channel:-2},
+  offline:     {name:"线下物料",   hookStrict:false, channel:1}
+};
+
+/* 品类基线：15 类，先给起点，再用场景和渠道修正 */
+const CATEGORY = [
+  {re:/光瓶|自饮白酒|散酒/, feel:1,  name:"光瓶白酒"},
+  {re:/商务宴请|宴请白酒|招待酒/, feel:1, name:"商务宴请白酒"},
+  {re:/收藏酒|老酒|年份酒/, feel:-1, name:"收藏白酒"},
+  {re:/白酒|黄酒|米酒|烧酒/, feel:1, name:"白酒"},
+  {re:/茶叶|茶礼|普洱|龙井|毛尖/, feel:1, name:"茶叶"},
+  {re:/精酿|啤酒/, feel:1, name:"精酿啤酒"},
+  {re:/驱虫|疫苗|宠物医|宠物药|兽药|处方/, feel:-1, name:"宠物医疗"},
+  {re:/耳机|键盘|鼠标|显示器|显卡|主机|笔记本|手机|相机|音箱|外设|电竞|数码|平板|充电|硬盘|路由/, feel:-1, name:"数码 3C"},
+  {re:/全屋定制|衣柜|橱柜|家具|门窗|瓷砖|地板|吊顶|家装|装修|水电|建材/, feel:-1, name:"家装家居"},
+  {re:/冰箱|洗衣机|空调|电视|家电|设备|机床|工具|汽车|摩托|电动|工程/, feel:-1, name:"耐用品 / 设备"},
+  {re:/软件|系统|课程|培训|保险|医疗|服务|咨询|设计费|加盟|招商/, feel:-1, name:"服务 / 无形产品"},
+  {re:/礼盒|喜糖|婚庆|婚纱|月饼|年货|伴手|走亲戚/, feel:1, name:"礼赠场合"},
+  {re:/口红|面膜|护肤|香水|女装|男装|服饰|鞋|珠宝|项链|手表|包|眼镜|助听器/, feel:1, name:"美饰 / 穿戴"},
+  {re:/零食|奶茶|咖啡|饮料|甜品|蛋糕|烧烤|小吃|宠物|水果|生鲜/, feel:1, name:"快消享受"},
+  {re:/大米|粮油|纸巾|洗衣液|日化|母婴|奶粉|尿裤|五金|文具|轴承/, feel:0, name:"日用品 / 生产资料"}
+];
+
+/* 涉健康与安全：价格再低也是重决策 */
+const RISK_CAT = /药|疫苗|驱虫|医|保健|婴儿|奶粉|尿裤|辅食|安全座椅|刹车|燃气|电器|儿童/;
+
+/* 行业禁忌：(适用品类, 禁区表达, 说明, 扣分) */
+const TABOO = [
+  {cat:/殡葬|寿衣|骨灰|白事/, bad:/实惠|性价比|优惠|打折|秒杀|促销|买赠/, why:"殡葬不能讲性价比和优惠", pen:-10},
+  {cat:/殡葬|寿衣|骨灰|白事/, bad:/高端大气|尊享|奢华/, why:"殡葬讲排场会显得在推销", pen:-5},
+  {cat:/婚庆|婚纱|婚礼/, bad:/性价比|实惠|便宜|打折/, why:"婚庆讲便宜等于说你不重视这事", pen:-6},
+  {cat:/母婴|奶粉|尿裤|辅食/, bad:/性价比|划算|促销|买赠/, why:"母婴不谈便宜，谈安全", pen:-6},
+  {cat:/医疗|医美|诊所|牙科/, bad:/治愈|根治|保证好|永不复发|一次见效/, why:"医疗效果承诺，违法", pen:-12},
+  {cat:/保健|保健品|驼奶|五黑粉|营养粉/, bad:/降三高|降糖|补肾|改善睡眠|治疗|调理/, why:"保健食品宣称疗效，违法", pen:-12},
+  {cat:/白酒|黄酒|烧酒/, bad:/养生|不上头|不伤身|护肝|保健/, why:"酒类做健康暗示，违法", pen:-10},
+  {cat:/教培|培训|课程|专升本|考研/, bad:/包过|保过|必过|命题人|内部渠道/, why:"教育保证性承诺，违法", pen:-10},
+  {cat:/保险|理财|基金|加盟|招商/, bad:/稳赚|保本|必赚|包回本|零风险/, why:"金融与招商不能承诺收益", pen:-10},
+  {cat:/宠物/, bad:/性价比|实惠|便宜/, why:"宠物主不为省这点钱换风险", pen:-4}
+];
+
+/* 广告法第九条：绝对化用语。只报不扣分 */
+const EXTREME = /最(好|佳|具|爱|优|先进|新|高|低|便宜|实惠|专业|权威|时尚|流行|受欢迎)|第一品牌|销量第一|排名第一|行业第一|销量冠军|领导品牌|领先上市|首个|首家|首选|首推|国家级|世界级|最高级|顶级|顶尖|极致|极品|终极|王牌|万能|百分百|100%|绝对|彻底|完美|史无前例|空前绝后|前无古人|独一无二|绝无仅有|特供|专供|国宴|钓鱼台/g;
+const EXCLUSIVE = /唯一|独家|独有|仅此一家/g;
+
+/* 场景多选：说不清客群的人，勾标签就行 */
+const SCENE_TAGS = [
+  {k:"self",       label:"自用",         f:-1},
+  {k:"gift",       label:"送礼",         f:2},
+  {k:"banquet",    label:"宴请招待",     f:2},
+  {k:"biz",        label:"商务往来",     f:2},
+  {k:"family",     label:"家庭共用",     f:0},
+  {k:"student",    label:"学生党",       f:-1},
+  {k:"mom",        label:"宝妈",         f:0},
+  {k:"office",     label:"上班族",       f:-1},
+  {k:"b2b",        label:"企业采购",     f:-2},
+  {k:"live",       label:"直播冲动",     f:1},
+  {k:"repurchase", label:"复购囤货",     f:-1},
+  {k:"collect",    label:"收藏投资",     f:-2},
+  {k:"sport",      label:"户外运动",     f:-1},
+  {k:"gaming",     label:"电竞游戏",     f:-2},
+  {k:"wedding",    label:"婚礼婚庆",     f:2},
+  {k:"festival",   label:"节日年货",     f:2}
+];
+
+const QUAD = {
+  q1:{name:"Q1 高介入 · 理性", short:"信息型", color:"#5cc8ff",
+      lead:"先立尺子再报价"},
+  q2:{name:"Q2 高介入 · 感性", short:"情感型", color:"#c98cff",
+      lead:"先给场面再给参数"},
+  q3:{name:"Q3 低介入 · 理性", short:"习惯型", color:"#8fa89a",
+      lead:"少说，让他拿走"},
+  q4:{name:"Q4 低介入 · 感性", short:"自我满足型", color:"#ffb35c",
+      lead:"给一口试的，别解释"}
+};
+
+const DIMS = [
+  {k:"chain", label:"决策链匹配", max:25},
+  {k:"structure", label:"诉求结构", max:20},
+  {k:"path", label:"说服路径", max:15},
+  {k:"anchor", label:"价值锚定", max:15},
+  {k:"memory", label:"记忆差异", max:15},
+  {k:"action", label:"成交动作", max:10}
+];
+
+const RE = {
+  param: /参数|规格|工艺|材质|成分|年份|度数|配置|功率|纯粮|固态|配方|米数|克重|含量|延迟|动圈|单元|腔体|阻抗|灵敏度|降噪|蓝牙|分辨率|刷新|续航|电池|容量|接口|芯片|算力|瓦|毫安|帧|色域|亮度|转速|扭矩|跑分|轴承|内径|外径|公差|充绒|尺寸|型号|板材|厚度|体重|平方|平米|剂量|甜度|批次|场次|课时|保额|保期|赔付|免赔/,
+  /* 硬参数：数字必须和参数名贴身。「续航久」不算，「续航 52 公里」才算 */
+  hardParam: /(\d[^\d，。、；]{0,10}(延迟|续航|克重|容量|功率|公差|内径|外径|充绒|含量|公里|小时|分钟|年份|度|mm|kg|ml|dB|ms|μm|Hz|kN|℃|公斤|升|米|寸|匹|平))|((延迟|续航|克重|容量|功率|公差|内径|外径|充绒|含量|动圈|单元)[^\d，。、；]{0,8}\d)/,
+  scene: /宴请|送礼|场合|聚会|家里|办公室|餐桌上|接待|出门|上班|过节|婚礼|招待|走亲戚|串门|拜年|回门|拎|摆上|开黑|打游戏|通勤|健身|宿舍|出差|产线|车间|送长辈|送领导|送客户|待客|宴席|聚餐|年夜饭|生日|满月|升学|乔迁|新房|装修完|换季/,
+  face: /面子|体面|档次|身份|排面|拿得出手|不掉价|有面|没糊弄|看出来你不懂|被嫌弃|嫌便宜/,
+  evidence: /检测|报告|认证|实测|案例|复购|批次|批号|证书|专利|溯源|用户|数据|标准|第三方|测试|评测|退|保|资质|发票|账期|验厂|合同|写进|承诺|可查|能查|官网|字号|兽药字|备案|学生|学员|人次|服务过|做了.{0,3}年/,
+  benefit: /省|不用|免得|避免|不用担心|减少|提升|多赚|省下|不怕|省钱|不影响|少走|少停|不用你|不另收|不加钱|不停/,
+  anchor: /相当于|折合|一顿|原价|同类.{0,8}(只能|也就)|比.{0,8}(便宜|划算)|比.{0,10}(严|准|高|多|省|快|低|松)|不到.{0,6}(元|块)|同价位.{0,10}(只有|别家|其他|就)|每天.{0,5}(元|块|钱)|同样是.{0,10}(别家|只)|回本|个月回|别家.{0,8}报|别家.{0,6}\d|同样的钱|一样的钱|同价|同规格|别家.{0,10}(变|加钱)/,
+  cta: /扫码|到店|下单|回复|私信|评论|留言|点击|预约|领取|抢|加微信|加我|打电话|进店|咨询我|戳|链接|寄样|发报价|来厂|试运营|来店里|来店|试听|试驾|上门|说一声|联系我们|联系我|看样片|样片|来一趟|到店里|预约看/,
+  vague: /欢迎咨询|详情|了解|联系我|咨询|欢迎来电/,
+  generic: /品质|专业|匠心|一站式|高端|优质|诚信|传承|领先|实力|用心|精致|值得信赖|精益求精|精心|甄选|严选|正宗|良心|不二之选|首选|必备|有保障|口皆碑|热情|干净|舒适|大气|实惠|物美价廉|值得一试/g,
+  selfIntro: /^(我们|本公司|我司|公司成立|成立于|专注|作为一家)/,
+  hook: /^(你|为什么|别再|别|如果|\d|三年|一个|做了|花了|有没有|多少人|老板|今年|给|最怕|很多人|大多数人|劝你|千万|说过|不建议|新手|第一次|换|买|这|现在)/,
+  sensory: /口感|好吃|香|爽|尝|试|现做|甜|脆|顺口|绵柔|颜值|泡开|嚼|香得|透的|好喝/,
+  concrete: /一眼|就知道|不用问|拿出去|拎|摆上|随手|看得见|摸得着|立刻|马上|看不上|骑一圈|站一天/,
+  contrast: /买不到|没糊弄|别人不会|不掉价|不会被人|比.{0,6}(贵|便宜|强)|只有.{0,8}(两款|几款|一款|这一)|别家.{0,14}(变|加钱|一张)|最后都是|听着便宜/,
+  risk: /七天|无理由|假一赔十|包退|质保|保修|不满意|退货|退|保价|试用|先试|不用你钱|不用买|可不买/,
+  b2b: /卖不动|动销|压货|回款|拿货|走量|毛利|进货|出货|产线|车间/
+};
+
+/* 中文数量词：只认阿拉伯数字会漏「三罐」「七天」 */
+const NUM_CN = /(\d|[一二三四五六七八九十两百千万]{1,3}(瓶|盒|袋|件|套|年|天|个月|斤|元|块|人|次|倍|层|代|款|份|样|罐|支|家|条|张|位|名|小时|分钟))/;
+
+const FEEL_WORDS = ["宴请","送礼","面子","体面","场合","身份","档次","排面","包装","颜值","仪式感","聚会","招待","领导","客户","亲戚","拿得出手","有面","宴","礼盒","伴手"];
+const RATIO_WORDS = ["参数","规格","质保","耐用","效率","成本","省","对比","检测","认证","功率","材质","成分","纯粮","工艺","年份","数据","标准","配置","含量","回本","毛利"];
+const B2B_WORDS = ["采购","招标","设备","工程","批量","供应商","厂家","单位","验收","车间","项目","方案","报价单","进价","动销"];
+
+/* ========== 工具 ========== */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const count = (text, list) => list.reduce((n,w)=> n + (text.split(w).length - 1), 0);
+
+/* 价格：返回 [下限, 上限]；单值两头相等；无效返回 null。
+   拿不到价一律 null，由 run() 拒绝出分——不按 0 元推测。 */
+function parsePrice(s){
+  if(s === null || s === undefined || String(s).trim() === "") return null;
+  let txt = String(s).replace(/[\s,，]/g, "-");
+  let m = txt.match(/(\d+(?:\.\d+)?)(?:-|~|—|–|到|至)(\d+(?:\.\d+)?)/);
+  if(m){
+    let a = parseFloat(m[1]), b = parseFloat(m[2]);
+    if(b <= 0) return null;
+    return [Math.min(a,b), Math.max(a,b)];
+  }
+  const wan = txt.match(/([\d.]+)\s*万/);
+  if(wan){
+    const v = parseFloat(wan[1]) * 10000;
+    return v > 0 ? [v,v] : null;
+  }
+  m = txt.match(/(\d+(?:\.\d+)?)/);
+  if(m){
+    const v = parseFloat(m[1]);
+    return v > 0 ? [v,v] : null;
+  }
+  return null;
+}
+
+/* 当地月购买力：省份基线 × 城乡系数 */
+function monthPower(region, level){
+  const base = PROVINCE[(region||"全国").replace("省","")] || 3443;
+  const coef = (LEVEL[level] || LEVEL.city).k;
+  return base * coef;
+}
+
+function tierOf(s){
+  if(s >= 90) return {t:"可直接投", c:"#6ee7a0"};
+  if(s >= 75) return {t:"局部修补", c:"#c6ff6e"};
+  if(s >= 60) return {t:"结构性重写", c:"#f5b545"};
+  return {t:"方向错了", c:"#f06a5f"};
+}
+
+function colorFor(ratio){
+  if(ratio >= .75) return "#6ee7a0";
+  if(ratio >= .5)  return "#c6ff6e";
+  if(ratio >= .35) return "#f5b545";
+  return "#f06a5f";
+}
+
+/* ========== 判象限 ========== */
+/* price 传的是价格带上限——上限才代表他可能真掏出去的钱 */
+function judgeQuad(price, band, region, level, product, tags, audience, platform){
+  /* 1 品类基线 */
+  let catFeel = 0, catName = "";
+  for(const c of CATEGORY){
+    if(c.re.test(product)){ catFeel = c.feel; catName = c.name; break; }
+  }
+
+  /* 2 场景标签（多选） */
+  let tagFeel = 0;
+  const hitTags = [];
+  (tags||[]).forEach(k=>{
+    const t = SCENE_TAGS.find(x=>x.k===k);
+    if(t){ tagFeel += t.f; hitTags.push(t.label); }
+  });
+
+  /* 3 客群补充文本 */
+  const extra = count(audience, FEEL_WORDS) - count(audience, RATIO_WORDS) - count(audience, B2B_WORDS);
+
+  /* 4 渠道修正：搜索型偏理性，熟人场偏感性 */
+  const plat = PLATFORM[platform] || PLATFORM.douyin;
+  const channel = plat.channel;
+
+  const feelTotal = catFeel * 3 + tagFeel * 1.5 + extra + channel;
+  const feel = feelTotal > 0;
+
+  /* 5 介入度：>8% 高介入，耐用品和服务 5% 就算 */
+  const power = monthPower(region, level);
+  const thr = (catName === "数码 3C" || catName === "耐用品 / 设备" || catName === "服务 / 无形产品") ? 0.05 : 0.08;
+  let high = false, ratio = null, bandNote = "";
+  if(price !== null && power > 0){
+    ratio = price / power;
+    high = ratio >= thr;
+    if(band && band[0] !== band[1]){
+      const lowRatio = band[0] / power;
+      if(lowRatio < thr && thr <= ratio){
+        bandNote = `价格带 ${band[0]}–${band[1]} 元横跨介入度阈值：按下限只有 ${(lowRatio*100).toFixed(1)}%（低介入），按上限 ${(ratio*100).toFixed(1)}%（高介入）。取高介入，因为客户可能是照上限掏钱`;
+      }
+    }
+  }
+
+  /* 6 B 端 / 健康安全：单价再低也是重决策 */
+  const isB2B = (tags||[]).includes("b2b") || RE.b2b.test(product + " " + audience);
+  let forcedHigh = false, forcedWhy = "";
+  if(isB2B && !high){
+    high = true; forcedHigh = true;
+    forcedWhy = "B 端采购：单价不高但要报批、要担责，按高介入处理";
+  } else if(RISK_CAT.test(product) && !high){
+    high = true; forcedHigh = true;
+    forcedWhy = "涉及健康与安全：价格再低，买错代价也重，按高介入处理";
+  }
+
+  const q = high ? (feel ? "q2" : "q1") : (feel ? "q4" : "q3");
+
+  /* 7 说清依据 */
+  const reasons = [];
+  const lv = LEVEL[level] || LEVEL.city;
+  const rgName = (region || "全国") + "·" + lv.name;
+  if(ratio !== null){
+    reasons.push(`按上限 ${price} 元 ÷ ${rgName}月购买力约 ${Math.round(power)} 元 ≈ ${(ratio*100).toFixed(1)}%，${high ? "要掂量，介入度高" : "随手能买，介入度低"}`);
+    if(bandNote) reasons.push(bandNote);
+  }
+  if(forcedHigh) reasons.push(forcedWhy);
+  if(catName){
+    reasons.push(`品类基线：${catName}，门槛 ${(thr*100).toFixed(0)}%，${catFeel < 0 ? "偏理性（先比参数）" : (catFeel > 0 ? "偏感性（先看场合）" : "中性")}`);
+  } else {
+    reasons.push("没认出品类，只按场景和渠道判；产品名写具体些更准");
+  }
+  if(hitTags.length) reasons.push(`场景：${hitTags.join("、")}`);
+  if(channel < 0) reasons.push(`${plat.name}：进来就在比价，理感往理性偏一档`);
+  else if(channel > 0) reasons.push(`${plat.name}：熟人场，人情和面子权重高一档`);
+
+  return {q, high, feel, ratio, reasons, catName, catFeel, feelTotal, power, thr, plat};
+}
+
+/* ========== 打分 ========== */
+/* ========== 打分 ========== */
+function scoreAll(q, text, price, product, tags, platform, exampleFit){
+  const t = text || "";
+  const len = t.length;
+  const head = t.slice(0, 30);
+  const plat = PLATFORM[platform] || PLATFORM.douyin;
+
+  const hasParamHead = RE.param.test(head);
+  const hasHardHead  = RE.hardParam.test(head);
+  const hasSceneHead = RE.scene.test(head);
+  const hasParam     = RE.param.test(t);
+  const hasHardParam = RE.hardParam.test(t);
+  const hasFace      = RE.face.test(t);
+  const hasEvidence  = RE.evidence.test(t);
+  const hasBenefit   = RE.benefit.test(t);
+  const hasAnchor    = RE.anchor.test(t);
+  const hasCta       = RE.cta.test(t);
+  const hasVagueCta  = RE.vague.test(t);
+  const hasSelfIntro = RE.selfIntro.test(head);
+  const hasHook      = RE.hook.test(head);
+  const hasNumber    = NUM_CN.test(t);
+  const hasConcrete  = RE.concrete.test(t);
+  const hasContrast  = RE.contrast.test(t);
+  const hasScene     = RE.scene.test(t);
+  const hasSensory   = RE.sensory.test(t);
+  const hasRisk      = RE.risk.test(t);
+  const isB2B        = RE.b2b.test(t) || (tags||[]).includes("b2b");
+  const genericHits  = (t.match(RE.generic) || []).length;
+
+  /* 广告法：只报不扣分。「唯一标识」这类普通用法放行 */
+  const lawHits = (t.match(EXTREME) || []).slice();
+  for(const m of t.matchAll(EXCLUSIVE)){
+    const tail = t.slice(m.index + m[0].length, m.index + m[0].length + 4);
+    if(!/标识|编号|序列号|卡号|代码/.test(tail)) lawHits.push(m[0]);
+  }
+
+  const s = {};
+
+  /* 1 决策链 */
+  let chain = 15;
+  if(q === "q2"){
+    if(hasParamHead) chain -= 9;
+    if(hasSceneHead || hasFace) chain += 8;
+  } else if(q === "q1"){
+    /* 立尺子必须是「数字贴身参数」，光说「续航久」不算 */
+    if(hasHardHead) chain += 8;
+    else if(hasParamHead) chain += 4;
+    if(hasSceneHead && !hasHardHead) chain -= 6;
+    if(!hasParam) chain -= 5;
+    if(hasHardParam && hasEvidence) chain += 2;
+  } else if(q === "q3"){
+    if(len > 90) chain -= 8;
+    else if(len <= 60) chain += 5;
+    if(hasParamHead) chain -= 4;
+    if(genericHits >= 3) chain -= 3;
+  } else {
+    if(hasParam || /性价比|健康|成分/.test(t)){
+      chain -= 7;
+      /* 「纯粮固态发酵」这种没数字的工艺词，在低介入场景是纯负担 */
+      if(!hasHardParam) chain -= 5;
+    }
+    if(/窖藏|陈酿|古法|大师|年份|传承/.test(t)) chain -= 3;
+    if(hasSensory) chain += 8;
+    if(genericHits >= 2) chain -= 6;
+  }
+  if(hasSelfIntro) chain -= 6;
+
+  /* 行业禁忌：「别家 3999 听着便宜」说的是别人，不算自己踩线 */
+  const tabooHits = [];
+  for(const r of TABOO){
+    if(!product || !r.cat.test(product)) continue;
+    const m = t.match(r.bad);
+    if(!m) continue;
+    const seg = t.slice(Math.max(0, m.index - 12), m.index);
+    if(/别家|同行|他们|其他家|隔壁|别人|对方/.test(seg)) continue;
+    chain += r.pen;
+    tabooHits.push(r.why);
+  }
+  s.chain = clamp(chain, 0, 25);
+
+  /* 2 诉求结构 */
+  let st = 8;
+  if(hasNumber) st += 3;
+  if(hasEvidence) st += 5;
+  if(hasBenefit || hasContrast) st += 4;
+  if(hasSceneHead || hasScene) st += 3;
+  if(genericHits >= 3) st -= 6;
+  if(q === "q1" && !hasHardParam) st -= 4;
+  if(q === "q2" && !(hasScene || hasFace)) st -= 5;
+  /* 举例同构：把例子里的变量换掉论点还成立吗。由判分人显式勾，不猜 */
+  if(exampleFit === "no") st -= 5;
+  s.structure = clamp(st, 0, 20);
+
+  /* 3 说服路径：平台不同，钩子的权重不同 */
+  let pa = 7;
+  if(hasHook) pa += 4;
+  else if(plat.hookStrict) pa -= 3;
+  if(hasSelfIntro) pa -= 5;
+  if(hasBenefit || hasSensory) pa += 2;
+  if(hasConcrete) pa += 2;
+  if(hasContrast) pa += 2;
+  if(hasCta) pa += 3;
+  s.path = clamp(pa, 0, 15);
+
+  /* 4 价值锚定 */
+  let an = 9;
+  if(price !== null) an += 2;
+  if(hasAnchor) an += 4;
+  if(price !== null && price >= 300){
+    const mBad = t.match(/便宜|划算|打折|特价|性价比/);
+    if(mBad){
+      const seg = t.slice(Math.max(0, mBad.index - 12), mBad.index);
+      if(!/别家|同行|他们|其他家|隔壁|别人|对方/.test(seg)) an -= 6;
+    }
+  }
+  if(!hasNumber && !hasAnchor) an -= 2;
+  s.anchor = clamp(an, 0, 15);
+
+  /* 5 记忆差异 */
+  let me = 11 - Math.min(genericHits * 2, 8);
+  if(hasNumber) me += 3;
+  if(len < 15) me -= 3;
+  s.memory = clamp(me, 0, 15);
+
+  /* 6 成交动作：「不满意包退」本身就是强动作引导 */
+  let ac;
+  if(hasCta && hasRisk) ac = 10;
+  else if(hasCta || hasRisk) ac = 8;
+  else if(hasVagueCta) ac = 5;
+  else ac = len ? 3 : 0;
+  s.action = clamp(ac, 0, 10);
+
+  const flags = {
+    hasParamHead, hasHardHead, hasSceneHead, hasParam, hasHardParam,
+    hasFace, hasEvidence, hasBenefit, hasAnchor, hasCta, hasVagueCta,
+    hasSelfIntro, hasHook, hasNumber, hasConcrete, hasContrast, hasRisk,
+    hasScene, hasSensory, isB2B, genericHits, len,
+    lawHits, hasExtreme: lawHits.length > 0, tabooHits
+  };
+  return {s, flags};
+}
+
+/* ========== 建议 ========== */
+const EG = {
+  tech: {
+    params: "40mm 动圈 + 双腔体，低频不糊；开黑听脚步，左后方有人能立刻分辨。",
+    ruling: "同价位只有它做到 45ms 延迟，参数页可查；别家只写「低延迟」三个字。",
+    proof:  "实测延迟 45ms，有第三方测试视频；不满意七天无理由退。",
+    hook:   "299 的电竞耳机，延迟低于 50ms 的只有两款，这是其中一款。",
+    anchor: "同样是 299，别家给 40mm 单腔；这份配置这个价位只有一档。",
+    cta:    "评论区打「参数」，发你一张同价位四款对比表。",
+    scene:  "戴两小时不夹头，开黑到凌晨耳朵不闷，这是评论区抱怨最多的两点。"
+  },
+  gift: {
+    params: "每瓶瓶身有批次号，扫码能查到哪年哪窖。不是拿来炫耀，是让人放心。",
+    ruling: "年底请客户吃饭，桌上摆这瓶，人家一看就知道你没糊弄。",
+    proof:  "同城三家都卖这个价，只有我们给批次溯源和假一赔十。",
+    hook:   "请人吃饭，最怕的不是贵，是人家看出来你图便宜。",
+    anchor: "一顿饭的钱，换桌上一个不掉价的印象。",
+    cta:    "回复「宴请」，我给你配一套场合话术和敬酒词。",
+    scene:  "走亲戚拎这个盒子进门，主人家一眼就知道你没糊弄。"
+  },
+  fast: {
+    params: "今天就别算卡路里了，先喝一口再说话。",
+    ruling: "现切西瓜现打，冰到牙根，第二杯半价。",
+    proof:  "每天现切，卖完就停；冰块手摇，不是机打的。",
+    hook:   "下午三点最想喝的那一口，就这一杯。",
+    anchor: "一杯的钱，两杯的量。",
+    cta:    "扫码点，五分钟出餐，四点前第二杯半价。",
+    scene:  "冰到牙根那种爽，喝完才想起自己在减肥。"
+  },
+  neutral: {
+    params: "别写「XX 工艺」，写「省下你每周两小时」。",
+    ruling: "同价位只有我们给到 XXX（填你的硬指标），检测报告可查。",
+    proof:  "加一条能查的：批次号、检测报告、真实复购数。",
+    hook:   "先说一个跟他有关的具体事实，别从公司介绍开始。",
+    anchor: "相当于每天 XX 块，比一次 XX 还便宜。",
+    cta:    "回复关键词，给你一份具体方案，三天内有效。",
+    scene:  "先说清什么时候用、谁在场、用完别人会怎么反应。"
+  }
+};
+
+function buildAdvice(q, s, f, group){
+  const eg = EG[group] || EG.neutral;
+  const pool = [];
+
+  /* 广告法：命中就先处理。不进分数，但优先级排在话术前面 */
+  if(f.lawHits && f.lawHits.length){
+    const ws = [...new Set(f.lawHits)];
+    const one = ws[0];
+    pool.push({w:26, t:"先把绝对化用语换掉",
+      e:`把「${one}」换成能查的事实：实测数字、检测结论、批次可查。查不到的，就删掉。`,
+      x:`文里 ${ws.map(w=>`「${w}」`).join("、")} 是《广告法》第九条的绝对化用语，第五十七条下二十万到一百万起罚，情节严重可吊销执照。这不是话术问题，是发出去就可能被投诉的问题——而且跟分数无关，所以六角图上看不出来。换法只有一条：说成能验证的事实。换成「极致」「甄选」这类近义词等于原地不动。`});
+  }
+
+  if(s.chain < 18){
+    if(q === "q2") pool.push({w:25-s.chain, t:"把参数挪到后面", e:eg.ruling,
+      x:`开头那句是参数或工艺。Q2 客户还没动心就听这个，只会开始比价。参数在后面是加分项，在前面就是绊脚石。挪到第五句之后，前三句换成场合、谁在场、拿出去会怎样。`});
+    if(q === "q1") pool.push({w:25-s.chain, t:"开头先立尺子", e:eg.params,
+      x:`现在没有可横向比的东西。第一句就给硬指标：参数、实测、年限、检测编号。没有参照系，你的报价只能被拿去跟隔壁的便宜货比。`});
+    if(q === "q3") pool.push({w:25-s.chain, t:"砍到 50 字以内", e:eg.ruling,
+      x:`这篇 ${f.len} 字，Q3 客户不会读完。只留三样：多少钱、什么规格、在哪拿。多说一句他多想一下，想多了就不买了。`});
+    if(q === "q4") pool.push({w:25-s.chain, t:"别讲工艺，给那一下", e:eg.scene,
+      x:`工艺、成分、性价比在这类产品上是阻力，等于提醒他算账。换成口感、手感、现在就想要的画面。`});
+    if(f.hasSelfIntro) pool.push({w:9, t:"开头别从公司介绍起",
+      x:`前 20 字是「我们 / 本公司 / 成立于」。删掉，客户不关心你是谁，只关心跟他有什么关系。`});
+  }
+
+  if(s.structure < 15){
+    if(!f.hasEvidence) pool.push({w:20-s.structure, t:"补一条能验证的东西", e:eg.proof,
+      x:`通篇是你自己说好。加一个别人能查的：批次号、检测报告、具体年份、真实复购数。没有证据，参数讲得越多越像自夸。`});
+    if(!f.hasBenefit && !f.hasContrast) pool.push({w:14, t:"把属性翻成他的一天", e:eg.params,
+      x:`现在写的是「这东西是什么」，要改成「对他来说会怎样」。属性是你的语言，利益是他的语言。`});
+    if(f.genericHits >= 3) pool.push({w:10, t:"删掉空转的词",
+      x:`「品质、匠心、高端」这类词全篇出现 ${f.genericHits} 次，换个品牌名照样成立。全部换成能说清的具体细节。`});
+  }
+
+  if(s.path < 11){
+    if(!f.hasHook) pool.push({w:15-s.path, t:"第一句要有钩子", e:eg.hook,
+      x:`开头没有抓力。换成跟他有关的一个具体事实、一个数字、或一句反常识的话。别铺垫背景，铺垫在前三秒等于劝退。`});
+    if(!f.hasCta) pool.push({w:8, t:"结尾给个动作", e:eg.cta,
+      x:`看完不知道下一步干什么。加一个具体动作，带上时限，让「现在做」比「以后再说」划算。`});
+  }
+
+  if(s.anchor < 11){
+    if(!f.hasAnchor) pool.push({w:15-s.anchor, t:"报价前先给参照物", e:eg.anchor,
+      x:`裸报价只能被拿来比价。先给锚：折合每天多少钱、相当于一次什么消费、同价位别人只能买到什么。`});
+  }
+
+  if(s.memory < 9){
+    pool.push({w:15-s.memory, t:"留一句能被转述的话", e:eg.scene,
+      x:`整篇没有记忆点。挑一个最有反差或最具体的点，压成一句别人愿意重复的话，其余让位给它。`});
+  }
+
+  if(s.action < 8){
+    pool.push({w:10-s.action, t:"把下一步写死", e:eg.cta,
+      x:`「欢迎咨询」等于没有动作。换成扫码、到店、回复关键词，加一个截止时间。`});
+  } else if(f.hasCta && !f.hasRisk){
+    pool.push({w:6, t:"动作后面补一句「反悔很便宜」", e:eg.proof,
+      x:`动作有了，但客户还在怕买错。加一句零风险承诺：七天无理由、不满意包退、先试后买。这一句对高介入品类尤其管用。`});
+  }
+
+  if(pool.length === 0){
+    const weak = DIMS.reduce((a,d)=> (s[d.k]/d.max) < (s[a.k]/a.max) ? d : a, DIMS[0]);
+    const egMap = {chain:eg.ruling, structure:eg.proof, path:eg.hook, anchor:eg.anchor, memory:eg.scene, action:eg.cta};
+    pool.push({w:100, t:`没有硬伤，唯一还能抠的是「${weak.label}」`, e:egMap[weak.k],
+      x:`这篇过线了，${weak.label} ${s[weak.k]}/${weak.max} 是六项里最低的一项。补上这一处，其余别动，收益比大改更高。`});
+  }
+
+  if(pool.length < 3){
+    const best = DIMS.reduce((a,d)=> (s[d.k]/d.max) > (s[a.k]/a.max) ? d : a, DIMS[0]);
+    pool.push({w:0.5, t:`保住「${best.label}」这一项`,
+      x:`这是六项里最扎实的一项（${s[best.k]}/${best.max}）。改的时候别动它，把其余部分往它上面靠。`});
+  }
+  if(pool.length < 3){
+    pool.push({w:0.4, t:"投之前先留一条对照版",
+      x:`只改结尾那段动作，别的一字不动，两条各投一半量。七天看哪个动作率高，再决定要不要全量。`});
+  }
+
+  pool.sort((a,b)=> b.w - a.w);
+  return pool.slice(0,3);
+}
+
+/* ========== 一句话诊断 ========== */
+function oneLiner(q, s){
+  const ratio = d => s[d.k] / d.max;
+  const worst = DIMS.reduce((a,d)=> ratio(d) < ratio(a) ? d : a, DIMS[0]);
+  if(ratio(worst) >= 0.8) return "六项都在线，没有明显短板，可以投了，跑一轮数据再回来看。";
+  const map = {
+    chain: {
+      q1:"尺子没立就开口，客户只能拿隔壁的价来量你。",
+      q2:"顺序反了——这东西卖的是场合，你通篇在讲工艺。",
+      q3:"说太多了。这类东西客户想的是拿走，不是听你讲。",
+      q4:"你在讲道理，他要的是当场那一下。"
+    },
+    structure: "说得挺多，没有一条能证明。",
+    path: "开头没钩住，中间没欲望，结尾没动作。",
+    anchor: "价格给了，但没给参照物，客户只能拿它去跟隔壁比便宜。",
+    memory: "换个牌子这句话照样成立。",
+    action: "结尾太软，看完不知道下一步干什么。"
+  };
+  if(worst.k === "chain") return map.chain[q];
+  return map[worst.k];
+}
+
+/* ========== 雷达图 ========== */
+function drawRadar(scores, maxes, labels){
+  const svg = $("radar");
+  const W=440, H=430, cx=220, cy=196, R=124, N=6;
+  const P = (i, r) => {
+    const ang = (-90 + 360/N*i) * Math.PI/180;
+    return [cx + R*r*Math.cos(ang), cy + R*r*Math.sin(ang)];
+  };
+  const poly = r => Array.from({length:N},(_,i)=>P(i,r).map(v=>v.toFixed(1)).join(",")).join(" ");
+  let out = `<rect width="${W}" height="${H}" fill="none"/>`;
+
+  for(let k=1;k<=5;k++){
+    out += `<polygon points="${poly(k/5)}" fill="none" stroke="#2c4a38" stroke-opacity="${k===5?.34:.16}" stroke-width="1"/>`;
+  }
+  for(let i=0;i<N;i++){
+    const [x,y] = P(i,1);
+    out += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#2c4a38" stroke-opacity=".42" stroke-width="1"/>`;
+  }
+
+  const pts = scores.map((s,i)=> P(i, Math.min(s/maxes[i],1)));
+  out += `<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="#6ee7a0" fill-opacity=".20" stroke="#6ee7a0" stroke-width="2.2" stroke-linejoin="round"/>`;
+
+  pts.forEach(([x,y],i)=>{
+    const c = colorFor(scores[i]/maxes[i]);
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${c}"/>`;
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${c}" fill-opacity=".15"/>`;
+  });
+
+  labels.forEach((lb,i)=>{
+    const ang = (-90 + 360/N*i) * Math.PI/180;
+    const cosv = Math.cos(ang);
+    const x = cx + (R+30)*cosv;
+    const y = cy + (R+30)*Math.sin(ang);
+    let anchor = "middle", dy = 0;
+    if(cosv > .25) anchor = "start";
+    else if(cosv < -.25) anchor = "end";
+    if(Math.abs(cosv) <= .25 && Math.sin(ang) < 0) dy = -6;
+    if(Math.abs(cosv) <= .25 && Math.sin(ang) > 0) dy = 16;
+
+    out += `<text x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}" fill="#e8f3ec" font-size="12.5" text-anchor="${anchor}" font-family="PingFang SC,Microsoft YaHei,sans-serif">${lb}</text>`;
+    out += `<text x="${x.toFixed(1)}" y="${(y+dy+16).toFixed(1)}" fill="${colorFor(scores[i]/maxes[i])}" font-size="11.5" font-weight="700" text-anchor="${anchor}" font-family="ui-monospace,monospace">${scores[i]}<tspan fill="#5b7166" font-weight="400">/${maxes[i]}</tspan></text>`;
+  });
+
+  out += `<circle cx="${cx}" cy="${cy}" r="2.5" fill="#5b7166"/>`;
+  svg.innerHTML = out;
+}
+
+/* ========== 主流程 ========== */
+let lastResult = "";
+
+function run(){
+  const text = $("fCopy").value.trim();
+  if(!text){
+    $("tip").textContent = "先粘一段文案进来";
+    $("tip").style.color = "#f5b545";
+    $("fCopy").focus();
+    return;
+  }
+
+  /* 价格是硬门槛：缺价不出分，不许猜 */
+  const band = parsePrice($("fPrice").value);
+  if(band === null){
+    $("tip").textContent = "先填价格或价格带（599 / 300-500）——同一张图换个价，人群和判断全变，不能猜";
+    $("tip").style.color = "#f5b545";
+    $("fPrice").focus();
+    return;
+  }
+  $("tip").textContent = "不用自己判断象限，填完直接出结果";
+  $("tip").style.color = "";
+
+  const region = $("fRegion").value;
+  const level = $("fLevel").value;
+  const audience = $("fAudience").value.trim();
+  const product = $("fProduct").value.trim() || "这段文案";
+  const platform = $("fChannel").value;
+  const tags = [...document.querySelectorAll("#fScenes .tag.on")].map(el=>el.dataset.k);
+  const exampleFit = $("fExample").checked ? "no" : "na";
+
+  /* 象限按价格带上限判：客户是照上限掏钱的 */
+  const judge = judgeQuad(band[1], band, region, level, product, tags, audience, platform);
+  const q = judge.q, reasons = judge.reasons, catName = judge.catName || "";
+  const group = /数码|耐用|设备|服务/.test(catName) ? "tech"
+              : /礼赠|美饰|穿戴/.test(catName) ? "gift"
+              : (catName === "快消享受") ? "fast" : "neutral";
+  const {s, flags} = scoreAll(q, text, band[1], product, tags, platform, exampleFit);
+  const scores = DIMS.map(d=>s[d.k]);
+  const maxes = DIMS.map(d=>d.max);
+  const labels = DIMS.map(d=>d.label);
+  const total = scores.reduce((a,b)=>a+b,0);
+  const tier = tierOf(total);
+  const quad = QUAD[q];
+
+  /* 象限标签 */
+  $("quadTag").innerHTML = `<span style="color:${quad.color}">${quad.name}</span>`;
+  $("quadTag").style.borderColor = quad.color + "55";
+
+  /* 分数 */
+  $("bigScore").innerHTML = `${total}<span>/100</span>`;
+  $("bigScore").style.color = tier.c;
+  $("tierLine").textContent = tier.t;
+  $("tierLine").style.color = tier.c;
+
+  /* 一句话 */
+  $("oneLine").textContent = oneLiner(q, s);
+
+  /* 依据：象限理由 + 禁忌命中 */
+  const basisRows = reasons.slice();
+  if(flags.tabooHits && flags.tabooHits.length){
+    basisRows.push("⛔ " + [...new Set(flags.tabooHits)].join("；") + "（已在决策链扣分）");
+  }
+  $("basis").innerHTML = basisRows.map(r=>`<span>${r}</span>`).join("<br>");
+
+  /* 图 */
+  drawRadar(scores, maxes, labels);
+
+  /* 建议 */
+  const adv = buildAdvice(q, s, flags, group);
+  $("adviceList").innerHTML = adv.map((a,i)=>`
+    <div class="adv">
+      <div class="no">${i+1}</div>
+      <div class="body">
+        <div class="title">${a.t}</div>
+        <div class="txt">${a.x}</div>
+        ${a.e ? `<div class="eg">换成这样：<b>${a.e}</b></div>` : ""}
+      </div>
+    </div>`).join("");
+
+  /* 广告法：只报不扣 */
+  const lawHits = [...new Set(flags.lawHits || [])];
+  const lawCard = $("lawCard");
+  if(lawHits.length){
+    lawCard.style.display = "";
+    $("lawBox").innerHTML = `
+      <div style="font-size:13.5px;line-height:1.9;color:#e8f3ec">
+        文里 <b style="color:#ffb35c">${lawHits.length}</b> 处绝对化用语：
+        ${lawHits.map(w=>`<span style="display:inline-block;padding:2px 9px;margin:4px 5px 0 0;border-radius:5px;background:rgba(224,168,62,.16);color:#f5c76a;font-size:12.5px;white-space:nowrap">${w}</span>`).join("")}
+      </div>
+      <div style="margin-top:12px;font-size:13px;color:#b8ccc0;line-height:1.8">
+        只报不扣分——合规不是话术分，六角图上看不出来。每一处都得换成可验证的事实：数字、检测结论、可查来源。
+      </div>`;
+  } else {
+    lawCard.style.display = "none";
+    $("lawBox").innerHTML = "";
+  }
+
+  /* 结果文本 */
+  const bars = DIMS.map((d,i)=>{
+    const n = Math.round(scores[i]/maxes[i]*10);
+    return `${d.label} ${"█".repeat(n)}${"░".repeat(10-n)} ${scores[i]}/${maxes[i]}`;
+  });
+  const lvName = (LEVEL[level] || LEVEL.city).name;
+  const head = [`【${product}】${judge.plat.name}｜${region}·${lvName}`];
+  if(band[0] !== band[1]) head.push(`价格带 ${band[0]}–${band[1]} 元（按上限 ${band[1]} 判）`);
+  head.push(`判定：${quad.name}（${reasons.slice(0,2).join("；")}）`);
+  head.push(`总分 ${total}/100 · ${tier.t}`);
+  head.push(oneLiner(q, s));
+
+  const blocks = [...head, "", bars.slice(0,3).join("\n"), bars.slice(3).join("\n"), ""];
+  if(lawHits.length){
+    blocks.push(`⚠ 广告法（不计入分数）：${lawHits.join("、")}`);
+    blocks.push("   绝对化用语，《广告法》第五十七条二十万到一百万起罚，换成可验证的事实");
+    blocks.push("");
+  }
+  if(flags.tabooHits && flags.tabooHits.length){
+    blocks.push(`⛔ 行业禁忌：${[...new Set(flags.tabooHits)].join("；")}`);
+    blocks.push("");
+  }
+  blocks.push("三条建议：");
+  adv.forEach((a,i)=>{
+    blocks.push(`${i+1}. ${a.t}——${a.x}`);
+    if(a.e) blocks.push(`   换成这样：${a.e}`);
+  });
+  lastResult = blocks.join("\n");
+
+  $("result").classList.add("on");
+  $("result").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ========== 事件 ========== */
+$("fRegion").innerHTML = Object.keys(PROVINCE)
+  .map(k=>`<option value="${k}"${k === "河南" ? " selected" : ""}>${k === "全国" ? "全国盘" : k}</option>`).join("");
+
+$("fScenes").innerHTML = SCENE_TAGS.map(t=>`<span class="tag" data-k="${t.k}">${t.label}</span>`).join("");
+$("fScenes").addEventListener("click", e=>{
+  const el = e.target.closest(".tag");
+  if(el) el.classList.toggle("on");
+});
+
+$("btnRun").addEventListener("click", run);
+$("fCopy").addEventListener("keydown", e=>{
+  if((e.ctrlKey||e.metaKey) && e.key === "Enter") run();
+});
+
+$("btnCopy").addEventListener("click", async ()=>{
+  if(!lastResult) return;
+  try{ await navigator.clipboard.writeText(lastResult); $("btnCopy").textContent = "已复制"; }
+  catch{ $("btnCopy").textContent = "复制失败，请手动选"; }
+  setTimeout(()=>$("btnCopy").textContent = "复制文字版结果", 1600);
+});
+
+$("btnReset").addEventListener("click", ()=>{
+  $("result").classList.remove("on");
+  $("lawCard").style.display = "none";
+  $("fCopy").value = "";
+  $("fPrice").value = "";
+  $("fExample").checked = false;
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>内容CT · 技能说明</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+  :root{
+    --ink:#15181a;--sub:#5c6763;--deep:#0f1f18;--deep-2:#132a20;
+    --lime:#c6ff6e;--green:#6ee7a0;--amber:#f5b545;
+    --line:#e4e8e4;--paper:#fbfbf9;
+    --font-cn:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --font-mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#e8e6e0;color:var(--ink);font-family:var(--font-cn);line-height:1.78;-webkit-font-smoothing:antialiased}
+  .page{max-width:960px;margin:0 auto;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+
+  /* 封面 */
+  .cover{background:var(--deep);color:#e8f3ec;padding:64px 60px 52px;position:relative;overflow:hidden}
+  .cover::after{content:"";position:absolute;right:-140px;top:-160px;width:480px;height:480px;
+    background:radial-gradient(circle,rgba(110,231,160,.15),transparent 68%);pointer-events:none}
+  .kicker{font-family:var(--font-mono);font-size:11px;letter-spacing:.24em;color:var(--lime);text-transform:uppercase}
+  .cover h1{font-size:42px;line-height:1.22;margin:20px 0 14px;font-weight:900;letter-spacing:-.8px}
+  .cover .lead{font-size:17px;color:#b7c9bd;max-width:640px;line-height:1.7}
+  .stats{display:flex;flex-wrap:wrap;gap:0;margin-top:40px;border-top:1px solid rgba(255,255,255,.13)}
+  .stat{flex:1 1 180px;padding:24px 24px 6px 0}
+  .stat-n{font-family:var(--font-mono);font-size:34px;font-weight:800;color:var(--lime);line-height:1.1}
+  .stat-n small{font-size:14px;color:#8fa89a;font-weight:400;margin-left:2px}
+  .stat-l{font-size:12.5px;color:#8fa89a;margin-top:6px;letter-spacing:.02em}
+
+  /* 正文 */
+  .body{padding:0 60px 60px}
+  section{padding:46px 0 0}
+  .sec-kicker{font-family:var(--font-mono);font-size:11px;letter-spacing:.2em;color:#9aa8a0;text-transform:uppercase;margin-bottom:8px}
+  .sec-kicker b{color:#2f6b4a;font-weight:600}
+  h2{font-size:24px;margin:0 0 8px;font-weight:700;letter-spacing:-.3px;line-height:1.42}
+  .sub{font-size:14.5px;color:var(--sub);margin:0 0 22px}
+  h3{font-size:16px;margin:26px 0 10px;font-weight:700}
+  p{margin:0 0 14px}
+
+  /* 通用表格 */
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th{text-align:left;font-weight:600;color:var(--sub);font-size:11.5px;letter-spacing:.1em;
+     padding:0 14px 10px 0;border-bottom:1.5px solid var(--line);text-transform:uppercase;white-space:nowrap}
+  td{padding:14px 14px 14px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.7}
+  tr:last-child td{border-bottom:none}
+  td b{color:#1d3b2a}
+  .num{font-family:var(--font-mono);font-weight:700;color:#2f6b4a;font-size:13px}
+  .w{white-space:nowrap}
+
+  /* 是 / 不是 */
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+  .card.yes{border-left:3px solid var(--green)}
+  .card.no{border-left:3px solid #d9b3ac}
+  .card h4{margin:0 0 12px;font-size:14px;letter-spacing:.06em;color:var(--sub);font-weight:600;text-transform:uppercase}
+  .card ul{margin:0;padding-left:18px}
+  .card li{margin-bottom:9px;font-size:14.5px;line-height:1.68}
+  .card li:last-child{margin-bottom:0}
+
+  /* 流程 */
+  .flow{background:var(--deep);border-radius:16px;padding:32px 30px;color:#dfeae2}
+  .flow-row{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.09)}
+  .flow-row:last-child{border-bottom:none;padding-bottom:0}
+  .flow-row:first-child{padding-top:0}
+  .flow-k{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--lime);padding-top:5px}
+  .flow-v{font-size:14.5px;color:#c9d8ce;line-height:1.72}
+  .flow-v b{color:#fff}
+  .flow-v em{font-style:normal;color:var(--lime)}
+
+  /* 高亮框 */
+  .flag{border-left:3px solid var(--amber);background:#fdf8ee;border-radius:0 10px 10px 0;padding:18px 22px;margin:20px 0}
+  .flag b{color:#8a5a12}
+  .flag p{margin:0;font-size:14.5px;line-height:1.75;color:#4a4235}
+
+  .quiet{background:#f5f6f3;border-radius:14px;padding:24px 26px}
+  .quiet p:last-child{margin-bottom:0}
+
+  /* 六维条 */
+  .dims{display:grid;gap:9px;margin-top:6px}
+  .dim{display:grid;grid-template-columns:150px 1fr 54px;gap:14px;align-items:center;font-size:14.5px}
+  .dim-name{font-weight:500}
+  .bar{height:9px;background:#eef0ec;border-radius:99px;overflow:hidden}
+  .bar span{display:block;height:100%;background:linear-gradient(90deg,#8fe0b0,#2f6b4a);border-radius:99px}
+  .dim-v{font-family:var(--font-mono);font-size:13px;color:#2f6b4a;font-weight:700;text-align:right}
+  .dim-tag{font-size:12px;color:#9aa8a0;margin-left:8px;font-weight:400}
+
+  /* 回归 */
+  .proof{background:var(--deep-2);border-radius:16px;padding:30px 30px;color:#dfeae2;margin-top:8px}
+  .proof h3{color:#fff;margin:0 0 16px}
+  .proof table{font-size:14px}
+  .proof th{color:#8fa89a;border-bottom-color:rgba(255,255,255,.16)}
+  .proof td{border-bottom-color:rgba(255,255,255,.09);color:#c9d8ce}
+  .proof td b{color:#fff}
+  .proof .hl{color:var(--lime);font-family:var(--font-mono);font-weight:700}
+
+  footer{background:var(--deep);color:#7a8a80;padding:26px 60px;font-size:12px;font-family:var(--font-mono);letter-spacing:.04em;display:flex;flex-wrap:wrap;gap:10px 24px}
+
+  @media (max-width:700px){
+    .cover,.body{padding-left:24px;padding-right:24px}
+    .cover h1{font-size:29px}
+    .twocol{grid-template-columns:1fr}
+    .flow-row{grid-template-columns:1fr;gap:4px}
+    .dim{grid-template-columns:110px 1fr 46px;font-size:13.5px}
+    table{font-size:13.5px}
+    th,td{padding-right:10px}
+    footer{padding-left:24px;padding-right:24px}
+  }
+  @media print{
+    body{background:#fff}
+    .page{max-width:none;box-shadow:none}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="cover">
+    <div class="kicker">SKILL 说明 · v2.1</div>
+    <h1>内容CT</h1>
+    <p class="lead">给营销文案、话术、商品图打分的一套方法。它不只给一个分数，它指到具体那一句，并给出能直接替换的句子。</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-n">6<small>维</small></div><div class="stat-l">100 分制，每维只扣一次</div></div>
+      <div class="stat"><div class="stat-n">26<small>/26</small></div><div class="stat-l">回归样本全部通过</div></div>
+      <div class="stat"><div class="stat-n">44<small>分</small></div><div class="stat-l">好样本与差样本的区分度</div></div>
+      <div class="stat"><div class="stat-n">24<small>类</small></div><div class="stat-l">品类基线，表外走三问</div></div>
+    </div>
+  </header>
+
+  <div class="body">
+
+    <!-- 是什么 -->
+    <section>
+      <div class="sec-kicker">POSITIONING · 定位</div>
+      <h2>它解决的是"打不出能服人的分"</h2>
+      <p class="sub">FCB 模型 1980 年就有了，讲它的文章到处都是。这套东西补的是缺口：听完课之后，怎么拿它给手上这一条具体的东西下判断，并且知道下一步改哪儿。</p>
+      <div class="twocol">
+        <div class="card yes">
+          <h4>它做这些</h4>
+          <ul>
+            <li>判象限，并写出判据（不是给结论就完）</li>
+            <li>六维打分，每处扣分指到原句</li>
+            <li>给三条建议，每条带可替换的句子</li>
+            <li>落到 A 话术 / B 价格 / C 执行，指出该改哪一层</li>
+            <li>判不准时直说判不准，并说明依据什么</li>
+          </ul>
+        </div>
+        <div class="card no">
+          <h4>它不做这些</h4>
+          <ul>
+            <li>不做 FCB 科普，不讲课</li>
+            <li>不只给分。分数只是入口</li>
+            <li>不按行业套模板。真皮沙发和塑料凳不在一个象限</li>
+            <li>不替你做定价决策，只判话术撑不撑得住这个价</li>
+            <li>不判内容账号的稿子（口播、短视频脚本）</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 流程 -->
+    <section>
+      <div class="sec-kicker">PIPELINE · 一条链路</div>
+      <h2>从素材进去，到四条结论出来</h2>
+      <div class="flow">
+        <div class="flow-row">
+          <div class="flow-k">INPUT</div>
+          <div class="flow-v">一段文案 / 一次对话 / 一张商品图或聊天截图 / 一份文档 / 一段录音。<b>图片先转录、用户确认，再打分。</b></div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-k">STEP 1</div>
+          <div class="flow-v">判象限。品类基线 → 价格带 ÷ 当地月购买力 → 健康安全 / B 端强制高介入 → 渠道修正。<em>不按行业判，按产品和价格带判。</em></div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-k">STEP 2</div>
+          <div class="flow-v">六维打分，100 分制。每处扣分必须指到原文那一句，指不出来不许扣；同一个毛病只在一个维度扣一次。</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-k">STEP 3</div>
+          <div class="flow-v">归因。<em>先排 C（执行没落地），再排 A（话术错位），最后才归到 B（价格或产品真没优势）。</em>顺序反了，全公司就开始互相甩锅。</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-k">OUTPUT</div>
+          <div class="flow-v"><b>一句话结论 → 总分与档位 → 六角雷达图 → 三条建议。</b>对话复盘再加两块：做对了什么（带原话）、这份诊断看不到的部分。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 五条路由 -->
+    <section>
+      <div class="sec-kicker">ROUTING · 五条路</div>
+      <h2>给的东西不一样，判法不一样</h2>
+      <p class="sub">C 端、B 端、招商是三条不同的决策链。用 C 端那套判 B 端，最致命的错误会被漏掉。</p>
+      <table>
+        <tr><th style="width:38%">你给的</th><th>走哪条</th></tr>
+        <tr><td><b>广告语、详情页、朋友圈、小红书、海报</b></td><td>文案打分：钩子 → 论据 → 记忆点 → 动作</td></tr>
+        <tr><td><b>录音转写、微信记录、通话纪要</b></td><td>对话复盘：客户画像六格、时间断点、原话改法两列表</td></tr>
+        <tr><td><b>招商、加盟、代理</b></td><td>招商链：投入 → 回本 → 退出机制。只报营业额等于没讲</td></tr>
+        <tr><td><b>门店进货、企业采购、工业品</b></td><td>B 端链：终端能不能卖动、留多少毛利、卖不掉收不收</td></tr>
+        <tr><td><b>截图、长图、价签、聊天截图</b></td><td>先认图型、出转录清单，确认后再分到上面四条</td></tr>
+        <tr><td><b>价目表、多档位报价、各渠道对不上</b></td><td>报价结构审查：客户要的那个组合，表里有吗</td></tr>
+      </table>
+    </section>
+
+    <!-- 六维 -->
+    <section>
+      <div class="sec-kicker">SCORING · 六维</div>
+      <h2>六项加起来 100 分，前三维加第六维定生死</h2>
+      <div class="dims">
+        <div class="dim"><div class="dim-name">决策链匹配<span class="dim-tag">FCB</span></div><div class="bar"><span style="width:100%"></span></div><div class="dim-v">25</div></div>
+        <div class="dim"><div class="dim-name">诉求结构完整<span class="dim-tag">FABE / 三痛点</span></div><div class="bar"><span style="width:80%"></span></div><div class="dim-v">20</div></div>
+        <div class="dim"><div class="dim-name">说服路径完整<span class="dim-tag">AIDA</span></div><div class="bar"><span style="width:60%"></span></div><div class="dim-v">15</div></div>
+        <div class="dim"><div class="dim-name">价值锚定合理<span class="dim-tag">锚定 / 损失厌恶</span></div><div class="bar"><span style="width:60%"></span></div><div class="dim-v">15</div></div>
+        <div class="dim"><div class="dim-name">记忆与差异<span class="dim-tag">USP / 钩子</span></div><div class="bar"><span style="width:60%"></span></div><div class="dim-v">15</div></div>
+        <div class="dim"><div class="dim-name">成交动作明确<span class="dim-tag">CTA / 3F</span></div><div class="bar"><span style="width:40%"></span></div><div class="dim-v">10</div></div>
+      </div>
+      <table style="margin-top:24px">
+        <tr><th style="width:30%">档位</th><th style="width:26%">结论</th><th>动作</th></tr>
+        <tr><td><span class="num">90–100</span></td><td><b>可直接投</b></td><td>小改标题或首句即可上</td></tr>
+        <tr><td><span class="num">75–89</span></td><td><b>局部修补</b></td><td>改 1–2 处，不用重做</td></tr>
+        <tr><td><span class="num">60–74</span></td><td><b>结构性重写</b></td><td>顺序或结构有问题，保留素材重写</td></tr>
+        <tr><td><span class="num">60 以下</span></td><td><b>方向错了</b></td><td>先重判象限，再重写</td></tr>
+      </table>
+      <p style="margin-top:16px;font-size:14px;color:var(--sub)">关键动作另标 ✓ 对位 / ✘ 没接住 / ✘✘ 合规或承诺问题。<b>分数给老板看，标记给一线看</b>——同一段话里对错并存是常态。</p>
+    </section>
+
+    <!-- 象限 -->
+    <section>
+      <div class="sec-kicker">QUADRANT · 象限</div>
+      <h2>靠四步判，不靠你选</h2>
+      <table>
+        <tr><th style="width:8%">#</th><th style="width:26%">判据</th><th>怎么用</th></tr>
+        <tr><td class="num">1</td><td><b>品类基线</b></td><td>24 个品类各有倾向：数码、耐用品、服务偏理性；酒茶礼盒、婚庆、美饰偏感性。只是倾向，不是结论</td></tr>
+        <tr><td class="num">2</td><td><b>价格带判介入度</b></td><td>价格 ÷ 当地月购买力，>8% 算高介入；耐用品、数码、服务 >5% 就算</td></tr>
+        <tr><td class="num">3</td><td><b>硬规则覆盖</b></td><td>涉及健康与安全（药、疫苗、奶粉、驱虫）、B 端采购，价格再低也按高介入</td></tr>
+        <tr><td class="num">4</td><td><b>渠道修正</b></td><td>线上卖全国往理性偏一档；熟人场往感性偏一档</td></tr>
+      </table>
+
+      <div class="flag">
+        <p><b>价格是硬门槛，不给就不出分。</b>可以是一个数（98），也可以是一个区间（25–45、3000–5000）。同一张图换个价，面对的人群和象限全变——39 块的挂绳是低介入，398 的挂绳就是送礼场的高介入。区间跨过阈值时按上限算，因为客户是照上限掏钱的。<br>脚本层面缺价直接返回 <span style="font-family:var(--font-mono);font-size:13px">no_price</span>，不猜、不按 0 元跑。</p>
+      </div>
+
+      <h3>同一瓶酒，四个象限</h3>
+      <table>
+        <tr><th style="width:22%">场景</th><th style="width:16%">价格带</th><th style="width:22%">象限</th><th>话术重心</th></tr>
+        <tr><td>自己在家喝</td><td class="w">59 元光瓶</td><td>低介入 · 感性</td><td>顺口、便宜、来一瓶</td></tr>
+        <tr><td>家宴、走亲戚</td><td class="w">199 元</td><td>高介入 · 感性（弱）</td><td>体面、不出错</td></tr>
+        <tr><td>商务宴请</td><td class="w">599 元</td><td>高介入 · 感性（强）</td><td>场面、身份、不被识破</td></tr>
+        <tr><td>收藏、投资</td><td class="w">2000 元以上</td><td>高介入 · 理性</td><td>年份、批次、证书、真伪</td></tr>
+      </table>
+      <p style="margin-top:14px;font-size:14px;color:var(--sub)">同一个厂、同一条生产线，四套话术。这就是为什么不能拿一套物料打通所有价格带。</p>
+    </section>
+
+    <!-- 适配 -->
+    <section>
+      <div class="sec-kicker">ADAPTATION · 换行业</div>
+      <h2>适配性不靠把品类表做长</h2>
+      <p class="sub">这套东西要给各行各业的人用。别人拿去判宠物殡葬、工业轴承、专升本培训，库里一个都没有——所以判断不能依赖表。</p>
+      <table>
+        <tr><th style="width:20%">层</th><th style="width:44%">内容</th><th>换行业还成不成立</th></tr>
+        <tr><td><b>不变层</b></td><td>决策链顺序、FABE、AIDA、价格锚定、归因顺序</td><td>成立。这是骨架</td></tr>
+        <tr><td><b>推演层</b></td><td>象限、介入度、理感倾向</td><td>用结构化判据推，不靠关键词</td></tr>
+        <tr><td><b>查证层</b></td><td>品类基线、行业禁忌、平台习惯、地区收入</td><td>查表；查不到就问，问不到就说判不准</td></tr>
+      </table>
+      <h3>表里没有，走三问——不需要任何行业知识</h3>
+      <table>
+        <tr><th style="width:8%">#</th><th>问</th><th style="width:34%">测的是</th></tr>
+        <tr><td class="num">1</td><td>买错了疼不疼？钱、面子、身体、时间</td><td>介入度高低</td></tr>
+        <tr><td class="num">2</td><td>他会不会去比价？</td><td>理性这条轴</td></tr>
+        <tr><td class="num">3</td><td>他买的是"不出错"还是"爽一下"？</td><td>感性这条轴</td></tr>
+      </table>
+      <p style="margin-top:16px">三问凑齐，象限就定了。<b>判不准的时候直接说判不准</b>，并说明依据什么、你补一句它就能校准。<br>给人用的工具，最怕的不是判错，是自信地判错。</p>
+    </section>
+
+    <!-- 能力矩阵 -->
+    <section>
+      <div class="sec-kicker">CAPABILITY · 能处理什么</div>
+      <h2>对话里是精诊，网页里是快筛</h2>
+      <table>
+        <tr><th style="width:34%">输入</th><th style="width:22%">工作台（网页）</th><th>技能（对话里）</th></tr>
+        <tr><td>文字</td><td>✅</td><td>✅</td></tr>
+        <tr><td>图片 / 聊天截图</td><td>❌</td><td>✅ 按气泡左右分身份、按时间排顺序</td></tr>
+        <tr><td>文档（docx / 微信导出 txt、html、csv）</td><td>❌</td><td>✅</td></tr>
+        <tr><td>语音</td><td>❌</td><td>✅</td></tr>
+        <tr><td>联网查品牌型号、查竞品真实价位</td><td>❌</td><td>✅</td></tr>
+        <tr><td>行业禁忌与合规红线</td><td>✅ 只报不扣分</td><td>✅ 单独一块，不进分数</td></tr>
+      </table>
+      <div class="flag" style="border-left-color:#c9b8a8;background:#f7f4ef">
+        <p><b>工作台和脚本同源。</b>纯前端单文件，双击就能用、不联网、不上传数据。六维权重、31 省购买力、15 类品类基线、行业禁忌、广告法词表、缺价拒绝出分，全部照 <span style="font-family:var(--font-mono);font-size:13px">score.py</span> 移植——26 条黄金样本在网页引擎上跑，逐条分数与脚本一致。<b>图片、文档、语音发到对话里，那是精诊。</b></p>
+      </div>
+    </section>
+
+    <!-- 回归 -->
+    <section>
+      <div class="sec-kicker">PROOF · 它凭什么是准的</div>
+      <h2>改规则不许凭手感</h2>
+      <div class="proof">
+        <h3>26 条真实样本，跨 20 个品类、四个档位</h3>
+        <table>
+          <tr><th style="width:44%">指标</th><th>当前</th></tr>
+          <tr><td>回归通过率</td><td><span class="hl">26 / 26</span></td></tr>
+          <tr><td>好样本均分</td><td><span class="hl">94.2</span></td></tr>
+          <tr><td>差样本均分</td><td><span class="hl">50.2</span></td></tr>
+          <tr><td>区分度（好 − 差）</td><td><span class="hl">44.0</span></td></tr>
+        </table>
+        <p style="margin:18px 0 0;font-size:14px;color:#b9c9bf">改任何词表或判据，先跑回归。通过率或区分度降了，就是改坏了——不许为了某一条样本好看去调规则。</p>
+      </div>
+      <h3>这套测试抓出过三个靠看代码发现不了的 bug</h3>
+      <table>
+        <tr><th style="width:52%">问题</th><th>改法</th></tr>
+        <tr><td>「续航久」「功率大」这种没有数字的参数被当成立尺子，脏文案白拿分</td><td>改成必须"数字贴身参数"才算</td></tr>
+        <tr><td>婚庆文案写"别家 3999 听着便宜"，被误判成自己在打价格战</td><td>加上下文判断，说别人不算</td></tr>
+        <tr><td>39 元生鲜因为带"复购"标签被判成低介入理性</td><td>复购不该把冲动型快消压成理性</td></tr>
+      </table>
+    </section>
+
+    <!-- 边界 -->
+    <section>
+      <div class="sec-kicker">BOUNDARY · 边界</div>
+      <h2>不做什么，写得比做什么更清楚</h2>
+      <div class="quiet">
+        <table>
+          <tr><td style="width:50%;padding-right:24px">
+            <b>不猜。</b>联网查不到就直说，不编竞品型号和价格。图看不清明说读不准，不拿猜的内容打分。<br><br>
+            <b>不替你做决策。</b>不告诉你定多少钱，只告诉你现在这套话术撑不撑得住这个价。
+          </td>
+          <td style="padding-left:0">
+            <b>不按行业给模板。</b>同行业里真皮沙发和塑料凳不在一个象限，模板一给就错。<br><br>
+            <b>不假装完整。</b>每份复盘末尾固定写"看不到的部分"：缺什么、补上之后结论会怎么变。打分不能代替实测，改完要小样本重测。
+          </td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 怎么开始 -->
+    <section>
+      <div class="sec-kicker">START · 怎么用起来</div>
+      <h2>三种进入方式</h2>
+      <table>
+        <tr><th style="width:26%">方式</th><th style="width:30%">适合</th><th>怎么开始</th></tr>
+        <tr><td><b>对话里精诊</b></td><td>要指到原句、要查竞品、要出报告</td><td>把文案、截图、文档或录音直接发过来，顺手带上价格（或价格带）和卖在哪</td></tr>
+        <tr><td><b>网页工作台</b></td><td>手上东西多，先粗筛一遍</td><td>双击 <span style="font-family:var(--font-mono);font-size:13px">panel/</span> 里的 HTML，填产品、价格、地区，粘文案</td></tr>
+        <tr><td><b>手填表</b></td><td>不装技能，只想拿张表对着看</td><td>打开 <span style="font-family:var(--font-mono);font-size:13px">references/rubric.md</span>，六维逐条对</td></tr>
+      </table>
+      <p style="margin-top:20px;font-size:14.5px;color:var(--sub)">最小输入就三样：<b>这段话说的是什么产品、卖多少钱、发给谁看</b>。其余能从素材里读出来的，不用你填。</p>
+    </section>
+
+  </div>
+
+  <footer>
+    <span>内容CT · 四层诊断栈</span>
+    <span>26 样本 / 20 品类 / 区分度 44.0</span>
+    <span>MIT</span>
+  </footer>
+
+</div>
+</body>
+</html>

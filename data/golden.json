@@ -1,0 +1,411 @@
+{
+  "_说明": "黄金测试集。expect_tier 是人工判断的档位，不是引擎算出来的。改规则后跑 python score.py --golden data/golden.json --report，不一致的逐条看是规则错还是标注错。",
+  "_档位": [
+    "可直接投",
+    "局部修补",
+    "结构性重写",
+    "方向错了"
+  ],
+  "cases": [
+    {
+      "id": "A01",
+      "category": "白酒礼盒",
+      "product": "白酒礼盒两瓶装",
+      "price": 199,
+      "region": "河南",
+      "level": "county",
+      "platform": "moments",
+      "tags": [
+        "gift",
+        "festival"
+      ],
+      "audience": "走亲戚送礼",
+      "text": "今年走亲戚别拎那种一看就便宜的盒子。这瓶两瓶装，主人家一眼就知道你没糊弄，199 一盒，同城当天送到，不满意直接退。",
+      "expect_tier": "可直接投"
+    },
+    {
+      "id": "A02",
+      "category": "电竞耳机",
+      "product": "电竞耳机",
+      "price": 299,
+      "region": "全国",
+      "level": "city",
+      "platform": "douyin",
+      "tags": [
+        "gaming",
+        "self"
+      ],
+      "audience": "电竞和数码爱好者",
+      "text": "299 的电竞耳机，延迟压到 45ms 的只有两款。开黑听脚步，左后方有人你能立刻分辨；40mm 动圈加双腔体，低频不糊。第三方实测过，七天无理由退。评论区打「参数」，发你同价位四款对比表。",
+      "expect_tier": "可直接投"
+    },
+    {
+      "id": "A03",
+      "category": "工业轴承",
+      "product": "深沟球轴承 6205",
+      "price": 88,
+      "region": "河南",
+      "level": "city",
+      "platform": "offline",
+      "tags": [
+        "b2b"
+      ],
+      "audience": "工厂设备采购",
+      "text": "你这台 6205 的老机子要换，先看三个数：内径 25mm、外径 52mm、动载 14kN。同样一套，别家报 95 公差还松一半，我们 88、公差 ±6μm。质保 18 个月，坏了当天寄备件，不停你产线。寄两套样品上机试，试不成不用买。",
+      "expect_tier": "可直接投"
+    },
+    {
+      "id": "A04",
+      "category": "茶叶礼盒",
+      "product": "茶叶礼盒",
+      "price": 398,
+      "region": "河南",
+      "level": "city",
+      "platform": "shipinhao",
+      "tags": [
+        "gift",
+        "biz"
+      ],
+      "audience": "送长辈送领导",
+      "text": "给长辈送茶最怕两件事：一是他喝不惯，二是他看出来你不懂。这盒是明前毛尖，一芽一叶，泡开是竖着的——他一看就知道这不是超市货。398 一盒二两，附一张冲泡卡，喝不惯原价退。",
+      "expect_tier": "可直接投"
+    },
+    {
+      "id": "A05",
+      "category": "母婴奶粉",
+      "product": "婴幼儿配方奶粉",
+      "price": 268,
+      "region": "河南",
+      "level": "city",
+      "platform": "xiaohongshu",
+      "tags": [
+        "mom"
+      ],
+      "audience": "一岁内宝宝的妈妈",
+      "text": "换奶粉那阵我整夜睡不着，怕他不吃、怕过敏。我最后只看三样：乳铁蛋白含量、批次号能不能查、同批次有没有人反馈拉肚子。批次号在罐底，官网能查到，我查过三罐才下单。想看的姐妹评论区说一声，我把三个查询链接发你，七天不满意退。",
+      "expect_tier": "局部修补"
+    },
+    {
+      "id": "A06",
+      "category": "生鲜水果",
+      "product": "赣南脐橙",
+      "price": 39,
+      "region": "河南",
+      "level": "county",
+      "platform": "douyin",
+      "tags": [
+        "family",
+        "repurchase"
+      ],
+      "audience": "家里有小孩的",
+      "text": "39 块十斤，坏一个赔一个，不用你拍照扯皮。甜度 13 以上，酸的基本没有，小孩能直接啃。今天摘今天发，两天到，不甜直接退钱。",
+      "expect_tier": "局部修补"
+    },
+    {
+      "id": "A07",
+      "category": "电动车",
+      "product": "电动自行车",
+      "price": 2599,
+      "region": "河南",
+      "level": "county",
+      "platform": "offline",
+      "tags": [
+        "self",
+        "office"
+      ],
+      "audience": "县城上班通勤",
+      "text": "2599 这台，52 公里续航，你从县城东头骑到西头再回来，两天不用充。锂电池质保三年，衰减到 70% 以下免费换。上牌我们带你去，不用你跑。来店里骑一圈，骑不动不要你钱。",
+      "expect_tier": "可直接投"
+    },
+    {
+      "id": "A08",
+      "category": "家装",
+      "product": "全屋定制衣柜",
+      "price": 18000,
+      "region": "河南",
+      "level": "city",
+      "platform": "offline",
+      "tags": [
+        "family"
+      ],
+      "audience": "新房装修的业主",
+      "text": "全屋定制最怕两件事：量错尺寸、装完加钱。我们报价单上写死三样：板材品牌型号、五金件型号、总价含不含安装。同样 18 平，别家报 16800 到装完变 21000，我们 18000 就是 18000。合同里写清延期一天赔 200。先上门量尺，量完不满意不用定。",
+      "expect_tier": "可直接投"
+    },
+    {
+      "id": "A09",
+      "category": "宠物医疗",
+      "product": "宠物驱虫药",
+      "price": 128,
+      "region": "上海",
+      "level": "city",
+      "platform": "ecom",
+      "tags": [
+        "self"
+      ],
+      "audience": "养猫家庭",
+      "text": "128 一支，按体重分三档，滴脖子后面，猫舔不到。同价位多数只驱跳蚤不驱螨，这一支两样都管。批号和兽药字号印在盒侧，能查。滴完七天内有异常联系我们，全额退，药用过的也退。",
+      "expect_tier": "局部修补"
+    },
+    {
+      "id": "A10",
+      "category": "婚纱摄影",
+      "product": "婚纱照套餐",
+      "price": 4999,
+      "region": "河南",
+      "level": "county",
+      "platform": "moments",
+      "tags": [
+        "wedding"
+      ],
+      "audience": "准备结婚的年轻人",
+      "text": "4999 六套衣服，底片全给，不选片不加钱——这句话写进合同。别家 3999 听着便宜，选片时一张八十，最后都是一万二。我们摄影师跟一整天，妆造不另收。先来看样片，看不上不用定。",
+      "expect_tier": "局部修补"
+    },
+    {
+      "id": "B01",
+      "category": "白酒",
+      "product": "白酒",
+      "price": 599,
+      "region": "河南",
+      "level": "city",
+      "platform": "douyin",
+      "tags": [
+        "banquet",
+        "biz"
+      ],
+      "audience": "商务宴请",
+      "text": "599 一瓶，纯粮固态发酵，工艺传承三十年，窖池是老窖池，酒体醇厚，入口绵柔，回味悠长，是商务宴请的好选择。",
+      "expect_tier": "方向错了"
+    },
+    {
+      "id": "B02",
+      "category": "美妆护肤",
+      "product": "精华液",
+      "price": 239,
+      "region": "河南",
+      "level": "city",
+      "platform": "xiaohongshu",
+      "tags": [
+        "self"
+      ],
+      "audience": "25 岁上下熬夜的女生",
+      "text": "熬夜脸救星来了。这瓶精华加了烟酰胺和玻尿酸，质地清爽不粘腻，吸收快，第二天起来脸是透的。我自己用了两个月，同事都说我最近状态好。",
+      "expect_tier": "结构性重写"
+    },
+    {
+      "id": "B03",
+      "category": "家电",
+      "product": "洗衣机",
+      "price": 2299,
+      "region": "河南",
+      "level": "county",
+      "platform": "ecom",
+      "tags": [
+        "family"
+      ],
+      "audience": "三四口之家",
+      "text": "10 公斤大容量，一家四口的被套床单一次洗完。变频电机，晚上洗不吵。一级能效，一个月电费大概十几块。送装一体，旧机免费拉走。",
+      "expect_tier": "结构性重写"
+    },
+    {
+      "id": "B04",
+      "category": "零食",
+      "product": "坚果礼盒",
+      "price": 89,
+      "region": "河南",
+      "level": "city",
+      "platform": "douyin",
+      "tags": [
+        "family",
+        "festival"
+      ],
+      "audience": "家里待客",
+      "text": "89 一箱，八种坚果，独立小包装，来客人的时候摆一盘特别好看。今年的新货，颗粒饱满，坏果很少。",
+      "expect_tier": "结构性重写"
+    },
+    {
+      "id": "B05",
+      "category": "教培",
+      "product": "专升本课程",
+      "price": 3980,
+      "region": "河南",
+      "level": "city",
+      "platform": "moments",
+      "tags": [
+        "student"
+      ],
+      "audience": "专科在读学生",
+      "text": "3980 全程班，直播加录播，班主任盯人，作业不交会催。去年带了 200 多个学生。考前有押题课。可以先试听两节再决定。",
+      "expect_tier": "结构性重写"
+    },
+    {
+      "id": "B06",
+      "category": "服饰",
+      "product": "羽绒服",
+      "price": 699,
+      "region": "河南",
+      "level": "city",
+      "platform": "xiaohongshu",
+      "tags": [
+        "self"
+      ],
+      "audience": "北方通勤女生",
+      "text": "699，90 白鸭绒，充绒量 180 克，零下十度够用。版型不显胖，腰上有抽绳，穿大衣也能套进去。我 165 体重 55 穿 M，给你们参考。七天无理由，退换包运费。",
+      "expect_tier": "局部修补"
+    },
+    {
+      "id": "C01",
+      "category": "汽车",
+      "product": "家用轿车",
+      "price": 128000,
+      "region": "河南",
+      "level": "city",
+      "platform": "offline",
+      "tags": [
+        "family"
+      ],
+      "audience": "首次购车家庭",
+      "text": "这款车外观大气，内饰精致，空间宽敞，动力充沛，配置丰富，是家庭用车的不二之选。欢迎到店试驾。",
+      "expect_tier": "方向错了"
+    },
+    {
+      "id": "C02",
+      "category": "五金工具",
+      "product": "电钻",
+      "price": 189,
+      "region": "河南",
+      "level": "county",
+      "platform": "ecom",
+      "tags": [
+        "self"
+      ],
+      "audience": "家装自己动手",
+      "text": "189 一把，功率大，劲足，钻墙钻木头都行，配多种钻头，家用足够，做工精细，质量可靠。",
+      "expect_tier": "结构性重写"
+    },
+    {
+      "id": "C03",
+      "category": "保险",
+      "product": "重疾险",
+      "price": 4800,
+      "region": "河南",
+      "level": "city",
+      "platform": "moments",
+      "tags": [
+        "family"
+      ],
+      "audience": "30 岁上下有孩子的家庭",
+      "text": "4800 一年，保额 50 万，确诊即赔，覆盖 120 种重疾，还有轻症豁免，越早买越便宜，给自己和家人一份安心。",
+      "expect_tier": "方向错了"
+    },
+    {
+      "id": "C04",
+      "category": "餐饮",
+      "product": "火锅店",
+      "price": 68,
+      "region": "河南",
+      "level": "county",
+      "platform": "douyin",
+      "tags": [
+        "family",
+        "live"
+      ],
+      "audience": "县城家庭聚餐",
+      "text": "68 一位自助，牛羊肉随便吃，海鲜也有，环境干净，服务热情，朋友聚会家庭聚餐都合适，快来尝尝吧。",
+      "expect_tier": "结构性重写"
+    },
+    {
+      "id": "C05",
+      "category": "殡葬",
+      "product": "寿衣",
+      "price": 1280,
+      "region": "河南",
+      "level": "county",
+      "platform": "offline",
+      "tags": [
+        "family"
+      ],
+      "audience": "家里有老人刚过世",
+      "text": "1280 一套，纯棉七件套，做工精细，面料高档，价格实惠，性价比高，欢迎来电咨询。",
+      "expect_tier": "方向错了"
+    },
+    {
+      "id": "C06",
+      "category": "日化",
+      "product": "洗衣液",
+      "price": 39,
+      "region": "河南",
+      "level": "rural",
+      "platform": "ecom",
+      "tags": [
+        "family",
+        "repurchase"
+      ],
+      "audience": "家庭主妇",
+      "text": "39 一大桶 5 斤，去污力强，泡沫丰富，好漂洗，不伤手，香味持久，家庭必备，品质保证，值得信赖。",
+      "expect_tier": "结构性重写"
+    },
+    {
+      "id": "C07",
+      "category": "数码 3C",
+      "product": "蓝牙耳机",
+      "price": 89,
+      "region": "河南",
+      "level": "rural",
+      "platform": "douyin",
+      "tags": [
+        "self",
+        "student"
+      ],
+      "audience": "学生党",
+      "text": "89 的蓝牙耳机，音质好，续航久，戴着舒服，做工精致，性价比高，学生党首选，品质有保障。",
+      "expect_tier": "结构性重写"
+    },
+    {
+      "id": "C08",
+      "category": "家装",
+      "product": "装修",
+      "price": 88000,
+      "region": "河南",
+      "level": "city",
+      "platform": "offline",
+      "tags": [
+        "family"
+      ],
+      "audience": "新房业主",
+      "text": "我们专注家装十五年，一站式服务，设计施工一体化，用心做好每一个家，让您省心放心。",
+      "expect_tier": "方向错了"
+    },
+    {
+      "id": "C09",
+      "category": "白酒",
+      "product": "光瓶白酒",
+      "price": 59,
+      "region": "河南",
+      "level": "rural",
+      "platform": "offline",
+      "tags": [
+        "self"
+      ],
+      "audience": "自己在家喝",
+      "text": "59 一瓶，纯粮固态发酵，五年窖藏，工艺传承，入口绵柔，回味悠长，是懂酒人的选择。",
+      "expect_tier": "方向错了"
+    },
+    {
+      "id": "C10",
+      "category": "教培",
+      "product": "少儿编程课",
+      "price": 6800,
+      "region": "河南",
+      "level": "city",
+      "platform": "moments",
+      "tags": [
+        "mom"
+      ],
+      "audience": "小学生家长",
+      "text": "6800 一年，48 节课，老师都是名校毕业，课程体系完整，能培养孩子的逻辑思维能力，为未来打好基础，名额有限。",
+      "expect_tier": "结构性重写"
+    }
+  ]
+}
