@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<!--
+==================================================================
+内容CT · 报告模板（单文件，内联 CSS + 内联 SVG，不联网）
+==================================================================
+
+用法：整份复制，把示例文字换成你的诊断内容。结构不要动。
+
+一、必须改的七处
+  1. <title> 和 h1            -> 被诊断的对象（原句 / 产品 / 客户代称）
+  2. .kicker 和 .sub          -> 类型、品类、渠道、判定日期
+  3. .tagline 里的一句话结论   -> 40 字内，能直接念出来
+  4. 两个 .score 块           -> 主场景分 / 对照场景分（只判一个就删掉第二个）
+  5. <table> 六维逐项         -> 六行，每行：维度 / 得分 / ✓或✘ + 依据（引原句）
+  6. .items 三条建议          -> 每条含「换成这样：」的可用句子
+  7. footer 未判项            -> 缺什么、补上之后结论怎么变
+
+二、六角图坐标（唯一需要算的地方）
+  圆心 (250,230)，半径 150。第 i 个顶点（i=0 决策链，顺时针）：
+    角度 a = -90 + 60*i 度
+    比率 r = 该维得分 / 该维满分
+    x = 250 + 150 * r * cos(a)
+    y = 230 + 150 * r * sin(a)
+
+  六个顶点满格基准坐标（r=1）：
+    0 决策链   (250.0,  80.0)
+    1 诉求结构 (379.9, 155.0)
+    2 说服路径 (379.9, 305.0)
+    3 价值锚定 (250.0, 380.0)
+    4 记忆差异 (120.1, 305.0)
+    5 成交动作 (120.1, 155.0)
+
+  偷懒版：浏览器控制台或 node 里跑下面这几行，直接吐出 points 字符串
+    const s=[25,15,13,15], m=[25,20,15,15], idx=[0,1,2,4];
+    console.log(idx.map(i=>{const a=(-90+60*i)*Math.PI/180,r=s[idx.indexOf(i)]/m[idx.indexOf(i)];
+      return [250+150*r*Math.cos(a),230+150*r*Math.sin(a)].map(n=>n.toFixed(1)).join(',')}).join(' '));
+
+  不适用 / 未判的维度：从 points 里删掉那个点，把对应 <circle> 换成灰虚线空心圈
+  （参考本文件 <g stroke="#b9c6bf" stroke-dasharray="3 3"> 那一组）。
+  不许按 0 画到底，也不许按满分补平。
+
+三、配色
+  主色 #1f5c42 / 强调 #2f8a5f / 对照场景 #c9922f / 未判 #b9c6bf
+  改品牌色只改 :root 里的变量，其余不用动。
+
+四、改完怎么交付
+  发 doubao-html 拿在线链接；或者本地双击打开，Ctrl+P 存 PDF 发人。
+
+==================================================================
+下面这份是「只溶在口，不溶在手」的完整示例，可直接照它的密度和语气写。
+-->
+
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>内容CT 诊断报告 · 巧克力豆标语</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --ink:#1c2b24; --ink2:#4a5f54; --dim:#7d9187;
+    --line:#dfe6e1; --bg:#f6f7f4; --card:#ffffff;
+    --green:#1f5c42; --green2:#2f8a5f; --neon:#5fd48f;
+    --amber:#b8791f; --red:#b8483c;
+    --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  }
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px 72px}
+
+  header{
+    position:sticky;top:0;z-index:9;background:rgba(246,247,244,.94);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .bar{max-width:880px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;gap:10px}
+  .logo{width:22px;height:22px;border-radius:5px;background:var(--green);display:grid;place-items:center;flex:none}
+  .logo span{color:#c9f5dc;font-size:12px;font-weight:700;line-height:1}
+  .brand{font-size:15px;font-weight:700;letter-spacing:.3px}
+  .brand em{font-style:normal;color:var(--dim);font-weight:400;font-size:12.5px;margin-left:8px}
+
+  .hero{padding:44px 0 8px}
+  .kicker{font-size:11.5px;letter-spacing:2px;color:var(--green2);font-weight:700;text-transform:uppercase}
+  h1{font-size:31px;line-height:1.35;font-weight:800;margin:12px 0 0;letter-spacing:-.4px}
+  .sub{margin-top:12px;color:var(--ink2);font-size:14.5px}
+  .tagline{
+    margin-top:22px;padding:20px 24px;background:#fff;border:1px solid var(--line);
+    border-left:3px solid var(--green);border-radius:4px;
+    font-size:16.5px;line-height:1.8;
+  }
+  .tagline b{color:var(--green)}
+
+  section{margin-top:40px}
+  .sec-h{display:flex;align-items:baseline;gap:11px;margin-bottom:16px}
+  .sec-n{font-family:var(--mono);font-size:12px;color:var(--green2);font-weight:700}
+  h2{font-size:19px;font-weight:700;letter-spacing:-.2px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .score{
+    background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 24px;
+  }
+  .score .lab{font-size:12px;color:var(--dim);letter-spacing:.4px}
+  .score .num{font-size:46px;font-weight:800;line-height:1.1;letter-spacing:-2px;margin:6px 0 2px}
+  .score .num small{font-size:16px;font-weight:600;color:var(--dim);letter-spacing:0}
+  .score .tier{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:20px}
+  .s-main{border-top:3px solid var(--green)}
+  .s-main .num{color:var(--green)}
+  .s-main .tier{background:#e7f4ec;color:#1c6b47}
+  .s-alt{border-top:3px solid #c9922f}
+  .s-alt .num{color:#a8741c}
+  .s-alt .tier{background:#fbf1dd;color:#8a5f13}
+  .score .note{font-size:12.5px;color:var(--ink2);margin-top:10px;line-height:1.6}
+
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px 2px;margin-top:16px}
+  .chart-cap{display:flex;flex-wrap:wrap;gap:18px;padding:6px 16px 14px;font-size:12.5px;color:var(--ink2)}
+  .lg{display:flex;align-items:center;gap:7px}
+  .lg i{width:16px;height:3px;border-radius:2px;display:block}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  th,td{padding:13px 15px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#eef2ef;font-size:12.5px;color:var(--ink2);font-weight:700;letter-spacing:.3px}
+  tr:last-child td{border-bottom:none}
+  td.k{font-weight:700;white-space:nowrap}
+  td.v{font-family:var(--mono);font-size:13px;white-space:nowrap;color:var(--green)}
+  td.v.na{color:var(--dim)}
+  .mark{font-weight:800;margin-right:6px}
+  .ok{color:var(--green2)}
+  .bad{color:var(--amber)}
+  .no{color:var(--dim)}
+
+  .items{display:flex;flex-direction:column;gap:13px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:flex;gap:15px}
+  .item .n{
+    flex:none;width:26px;height:26px;border-radius:50%;background:var(--green);color:#d8f7e5;
+    font-size:13px;font-weight:700;display:grid;place-items:center;margin-top:2px
+  }
+  .item h3{font-size:15.5px;font-weight:700;margin-bottom:7px}
+  .item p{font-size:14px;color:var(--ink2);line-height:1.8}
+  .item .quote{
+    margin-top:11px;padding:11px 14px;background:#f0f7f2;border-left:2px solid var(--green2);
+    border-radius:3px;font-size:14px;color:var(--ink);line-height:1.75
+  }
+  .item .quote b{color:var(--green)}
+
+  .callout{background:var(--card);border:1px solid var(--line);border-left:3px solid #c9922f;border-radius:4px;padding:18px 22px}
+  .callout p{font-size:14px;color:var(--ink2);line-height:1.85}
+  .callout p+p{margin-top:9px}
+  .callout b{color:var(--ink)}
+
+  .ok-list{background:#f0f7f2;border:1px solid #d6e8dd;border-radius:6px;padding:18px 22px}
+  .ok-list li{list-style:none;position:relative;padding-left:22px;font-size:14px;color:var(--ink2);line-height:1.85}
+  .ok-list li+li{margin-top:8px}
+  .ok-list li::before{content:"✓";position:absolute;left:0;color:var(--green2);font-weight:800}
+
+  footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim);line-height:1.9}
+  .mono{font-family:var(--mono);font-size:12.5px;background:#eef2ef;padding:1px 6px;border-radius:3px;color:var(--ink2)}
+
+  @media(max-width:640px){
+    .grid2{grid-template-columns:1fr}
+    h1{font-size:25px}
+    .wrap{padding:0 16px 56px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo"><span>CT</span></div>
+    <div class="brand">内容CT <em>诊断报告</em></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="kicker">DIAGNOSIS · 巧克力豆品牌标语</div>
+    <h1>只溶在口，不溶在手</h1>
+    <div class="sub">品类：巧克力豆（快消 · 低介入感性）｜类型：品牌标语，非转化文案｜判定日期：2026-12-11</div>
+
+    <div class="tagline">
+      <b>一句话结论：</b>这是一句满分的包装语，也是一句不合格的开场语。文字没错，是它被放在了一个「没有产品在手」的位置上。
+    </div>
+  </div>
+
+  <!-- 分数 -->
+  <section>
+    <div class="sec-h"><span class="sec-n">01</span><h2>同一句话，两个位置，差 18 分</h2></div>
+    <div class="grid2">
+      <div class="score s-main">
+        <div class="lab">作为品牌标语／包装语</div>
+        <div class="num">91<small> / 100</small></div>
+        <div class="tier">可直接投</div>
+        <div class="note">四维已判，两维不适用后折算百分制。放包装、TVC 收尾、货架物料，这句不用改。</div>
+      </div>
+      <div class="score s-alt">
+        <div class="lab">作为抖音信息流第一帧</div>
+        <div class="num">73<small> / 100</small></div>
+        <div class="tier">结构性重写</div>
+        <div class="note">补上成交动作这一维后重算。同一句文字，只是位置换了，掉 18 分。</div>
+      </div>
+    </div>
+
+    <div class="chart">
+      <svg viewBox="0 0 520 470" width="100%" style="display:block">
+        <!-- 网格 -->
+        <g fill="none" stroke="#dfe6e1" stroke-width="1">
+          <polygon points="250,80 379.9,155 379.9,305 250,380 120.1,305 120.1,155"/>
+          <polygon points="250,110 353.9,170 353.9,290 250,350 146.1,290 146.1,170"/>
+          <polygon points="250,140 327.9,185 327.9,275 250,320 172.1,275 172.1,185"/>
+          <polygon points="250,170 301.9,200 301.9,260 250,290 198.1,260 198.1,200"/>
+        </g>
+        <g stroke="#dfe6e1" stroke-width="1">
+          <line x1="250" y1="230" x2="250" y2="80"/>
+          <line x1="250" y1="230" x2="379.9" y2="155"/>
+          <line x1="250" y1="230" x2="379.9" y2="305"/>
+          <line x1="250" y1="230" x2="250" y2="380"/>
+          <line x1="250" y1="230" x2="120.1" y2="305"/>
+          <line x1="250" y1="230" x2="120.1" y2="155"/>
+        </g>
+
+        <!-- 抖音场景：虚线 -->
+        <polygon points="250,80 347.4,173.8 310.7,265 120.1,305 198,200"
+                 fill="#c9922f" fill-opacity=".07" stroke="#c9922f" stroke-width="1.8"
+                 stroke-dasharray="6 4" stroke-linejoin="round"/>
+        <circle cx="310.7" cy="265" r="3.5" fill="#c9922f"/>
+        <circle cx="198" cy="200" r="3.5" fill="#c9922f"/>
+
+        <!-- 标语场景：实线 -->
+        <polygon points="250,80 347.4,173.8 362.6,295 120.1,305"
+                 fill="#2f8a5f" fill-opacity=".10" stroke="#2f8a5f" stroke-width="2.2"
+                 stroke-linejoin="round"/>
+        <circle cx="250" cy="80" r="4.5" fill="#2f8a5f"/>
+        <circle cx="347.4" cy="173.8" r="4.5" fill="#2f8a5f"/>
+        <circle cx="362.6" cy="295" r="4.5" fill="#2f8a5f"/>
+        <circle cx="120.1" cy="305" r="4.5" fill="#2f8a5f"/>
+
+        <!-- 不适用顶点 -->
+        <g fill="none" stroke="#b9c6bf" stroke-width="1.6" stroke-dasharray="3 3">
+          <circle cx="250" cy="380" r="5"/>
+          <circle cx="120.1" cy="155" r="5"/>
+        </g>
+
+        <!-- 标签 -->
+        <g font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif" font-size="13" fill="#1c2b24">
+          <text x="250" y="42" text-anchor="middle" font-weight="600">决策链匹配</text>
+          <text x="250" y="59" text-anchor="middle" font-size="11.5" fill="#2f8a5f" font-family="ui-monospace,monospace">25/25</text>
+
+          <text x="396" y="140" text-anchor="start" font-weight="600">诉求结构</text>
+          <text x="396" y="157" text-anchor="start" font-size="11.5" fill="#2f8a5f" font-family="ui-monospace,monospace">15/20</text>
+
+          <text x="396" y="316" text-anchor="start" font-weight="600">说服路径</text>
+          <text x="396" y="333" text-anchor="start" font-size="11.5" font-family="ui-monospace,monospace">
+            <tspan fill="#2f8a5f">13</tspan><tspan fill="#c9922f"> / 7</tspan><tspan fill="#7d9187">/15</tspan>
+          </text>
+
+          <text x="250" y="404" text-anchor="middle" font-weight="600" fill="#7d9187">价值锚定</text>
+          <text x="250" y="421" text-anchor="middle" font-size="11.5" fill="#b9c6bf">不适用·未判</text>
+
+          <text x="104" y="316" text-anchor="end" font-weight="600">记忆差异</text>
+          <text x="104" y="333" text-anchor="end" font-size="11.5" fill="#2f8a5f" font-family="ui-monospace,monospace">15/15</text>
+
+          <text x="104" y="140" text-anchor="end" font-weight="600" fill="#7d9187">成交动作</text>
+          <text x="104" y="157" text-anchor="end" font-size="11.5" fill="#b9c6bf">不适用 / 4</text>
+        </g>
+      </svg>
+      <div class="chart-cap">
+        <span class="lg"><i style="background:#2f8a5f"></i><span>作为品牌标语（基准分）</span></span>
+        <span class="lg"><i style="background:#c9922f"></i><span>作为抖音第一帧（对照）</span></span>
+        <span class="lg"><i style="background:#b9c6bf;height:0;border-top:2px dashed #b9c6bf"></i><span>该维不适用或未判</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 六维 -->
+  <section>
+    <div class="sec-h"><span class="sec-n">02</span><h2>六维逐项</h2></div>
+    <table>
+      <tr>
+        <th style="width:16%">维度</th><th style="width:13%">得分</th><th>判断与依据</th>
+      </tr>
+      <tr>
+        <td class="k">决策链匹配</td><td class="v">25/25</td>
+        <td><span class="mark ok">✓</span>低介入感性品类，忌讲成分与工艺。原句没有一个字提可可脂、进口原料，直接把属性翻成手上的感觉——顺序完全踩对，这是 25 分档。</td>
+      </tr>
+      <tr>
+        <td class="k">诉求结构</td><td class="v">15/20</td>
+        <td><span class="mark bad">✘</span>−5。有属性（糖衣）、有利益（拿手机不黏手），<b>但拿不出证据</b>。「不溶在手」没有数字、没有测试、没有可查来源，全句唯一的硬伤。</td>
+      </tr>
+      <tr>
+        <td class="k">说服路径</td><td class="v">13/15</td>
+        <td><span class="mark ok">✓</span>包装与 TVC 收尾场景成立，陈列本身承担了「注意到」这一环。作为信息流第一句则掉到 7 分——它是一句结论，不是一句问题。</td>
+      </tr>
+      <tr>
+        <td class="k">价值锚定</td><td class="v na">未判</td>
+        <td><span class="mark no">—</span>标语不报价、也不承担判断贵不贵的任务，这一维对它不适用。检查过：原句不含任何价格暗示或比价结构。</td>
+      </tr>
+      <tr>
+        <td class="k">记忆差异</td><td class="v">15/15</td>
+        <td><span class="mark ok">✓✓</span>口／手、溶／不溶，两组反义咬合，八个字念一遍就记住。<b>换任何品牌名都不成立</b>——因为别家做不到才不敢这么说，这是真正的独占性。</td>
+      </tr>
+      <tr>
+        <td class="k">成交动作</td><td class="v na">未判</td>
+        <td><span class="mark no">—</span>标语不承担成交，扣它没有意义。作为投放素材则缺下一步，−6，得 4/10，这是 73 分那条的分差主要来源之一。</td>
+      </tr>
+    </table>
+    <div class="callout" style="margin-top:14px">
+      <p><b>折算说明：</b>已判四维 25+15+13+15 = 68，满分 75，折算百分制 <span class="mono">68 ÷ 75 × 100 = 90.7</span>，取 <b>91</b>。依据是量表总则「信息不足就标无法判定，该维不计入，总分按剩余维度折算成百分制」。</p>
+      <p>不适用不等于满分。这两维是「这句话不需要回答的问题」，不是「它回答得好」。</p>
+    </div>
+  </section>
+
+  <!-- 它做对了什么 -->
+  <section>
+    <div class="sec-h"><span class="sec-n">03</span><h2>它教给我们的三件事</h2></div>
+    <div class="ok-list">
+      <ul>
+        <li><b>用一个动作替代一堆形容词。</b>不说「丝滑醇厚」，说「溶在口」；不说「干净卫生」，说「不溶在手」。消费者记不住形容词，记得住动作。</li>
+        <li><b>把品类通病转成独家卖点。</b>巧克力化手是所有人的毛病，只有它敢把「不化」写进标语——因为别人做不到，这句话就成了专利。</li>
+        <li><b>承诺可当场验证。</b>攥一下就知道真假，这比任何「品质保证」都硬。这也正是今天替代「最好」「第一」的唯一正确做法：不是换个更高级的形容词，是具体到能查。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 为什么今天不管用 -->
+  <section>
+    <div class="sec-h"><span class="sec-n">04</span><h2>它今天为什么不管用</h2></div>
+    <div class="callout">
+      <p><b>它假设你已经把它拿在手里了。</b>「在手」两个字暴露了它的场景——货架前、拆包那一下。它是终端语言。</p>
+      <p>而信息流里没人手里有豆。第一句必须回答「这跟我有什么关系」，它回答的是「这豆手感如何」。答得再好，也是答了另一道题。</p>
+      <p>它还漏了最关键的一格：<b>谁怕手黏。</b>看电影的人、开车的人、带娃的人、化了妆的人——场景不同，同一句话的力道差十倍。原句一个场景都没给。</p>
+    </div>
+  </section>
+
+  <!-- 三条建议 -->
+  <section>
+    <div class="sec-h"><span class="sec-n">05</span><h2>三条建议</h2></div>
+    <div class="items">
+      <div class="item">
+        <div class="n">1</div>
+        <div>
+          <h3>开场从客户的场景进，不从产品的手感进</h3>
+          <p>把原句后置成收口，前面加一句带场景的钩子。产品信息没变，进的门换了。</p>
+          <div class="quote">换成这样：<b>「看电影那桶，最烦的不是吃完，是手黏得不敢碰手机。」</b></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="n">2</div>
+        <div>
+          <h3>把「不溶在手」落成能验证的数字</h3>
+          <p>这是它唯一真正的缺口：有承诺、无证据。补一个真测过的数，这句就从形容词变成事实。<b>必须真测，编了会被当场拆穿</b>——这类承诺的验证成本极低，谁都能去握 30 秒。</p>
+          <div class="quote">换成这样：<b>「糖衣四层，手心攥 30 秒不化。」</b>（数字按你实测填，没测过就别写）</div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="n">3</div>
+        <div>
+          <h3>原句保留，只放在最后一帧和包装背面</h3>
+          <p>它是收口句，不是开场句。开场负责「这跟谁有关」，收口负责「记住它」。这两个位置互换，是这类标语最常见的浪费。</p>
+          <div class="quote">投放结构：<b>场景钩子 → 一个具体细节 → 只溶在口，不溶在手</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 合规 -->
+  <section>
+    <div class="sec-h"><span class="sec-n">06</span><h2>合规检查</h2></div>
+    <div class="callout" style="border-left-color:#2f8a5f">
+      <p><b>零命中。</b>全句无绝对化用语、无排序与独家表述、无健康功效暗示。逐条扫过：最字系、排序系、级别系、极限系、独家系、特供系，一条不占。</p>
+      <p>值得一提：那个年代的广告法远没有今天严，它却主动避开了极限词，靠的是一个<b>可当场验证的具体事实</b>。这是今天写文案最该学的地方——把「最好」换成能握在手里的事实，而不是换成「极致」。</p>
+    </div>
+  </section>
+
+  <!-- 归因 -->
+  <section>
+    <div class="sec-h"><span class="sec-n">07</span><h2>归因</h2></div>
+    <div class="callout">
+      <p><b>A 类 · 话术错位——但属「位置错位」，不是「内容错位」。</b>同价位、同象限的竞品，把这句放对位置就能卖动，放错位置就白瞎。动作是调位置，不是重写句子。</p>
+      <p>先排 C 再排 A：如果投放数据差，先查是不是素材投放的人群跟「怕手黏」的场景对不上（C 类），排掉之后再动这句话的位置（A 类）。只有在客户比过价、明确说贵之后，才考虑 B 类。</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>未判项与重算条件：</b>价值锚定（缺报价场景）、成交动作（标语不适用）。若这是要直接投放的商品素材，请提供单包／单盒价格（可给价格带）与投放渠道，我按商品物料的完整六维重算，并出十维对照与平台口径差异。</p>
+    <p style="margin-top:10px">判定口径：内容CT · 六维百分制量表（决策链 25／诉求结构 20／说服路径 15／价值锚定 15／记忆差异 15／成交动作 10），档位 ≥90 可直接投、75–89 局部修补、60–74 结构性重写、&lt;60 方向错了。</p>
+    <p style="margin-top:10px;color:#9aa8a0">本报告只评话术，不代替实测。改完建议小样本重测再放量。</p>
+  </footer>
+
+</div>
+</body>
+</html>

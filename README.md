@@ -208,6 +208,16 @@ python scripts/score.py --golden data/golden.json --report
 
 改任何词表或判据，先跑这个。通过率或区分度降了，就是改坏了。
 
+## 每次诊断交付什么
+
+一份**单文件 HTML 报告**，七节：一句话结论 → 分数与档位 → 六角图 → 六维逐项 → 它做对了什么 → 三条建议 → 合规与归因。
+
+报告能截图、能 Ctrl+P 存 PDF、能发布成链接发给老板和一线。骨架在 `assets/report-template.html`，内联 CSS 与内联 SVG，不联网、不依赖 Python、不依赖浏览器。
+
+**只在对话里回几段分析，算没交付。**
+
+**缺价格也出报告。** 分数栏标"待补价格"，能判的维度照判、判不了的维度写明，折算过程写清楚——不会只回你一句"请给价格"。
+
 ## 工作台
 
 `panel/内容CT工作台.html` 是纯前端单文件，双击就能用，不联网、不上传数据。
@@ -278,7 +288,9 @@ fcb-diagnosis/
 │   ├── image-mode.md            # 图片输入：认图型、转录规矩、截图独有证据
 │   ├── b2b-mode.md              # 渠道商、企业采购、工业品三类 B 端链
 │   ├── pitch-mode.md            # 招商加盟：投入–回本–退出
-│   └── report-templates.md      # 快版与详版报告模板
+│   └── report-templates.md      # 快版、HTML 报告骨架、标语分支
+├── assets/
+│   └── report-template.html     # 单文件报告模板（内联 CSS + 内联 SVG 六角图）
 ├── scripts/
 │   ├── score.py                 # 零依赖评分引擎 + 回归测试
 │   └── radar.py                 # 零依赖 SVG 六角雷达图
